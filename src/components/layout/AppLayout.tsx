@@ -1,0 +1,570 @@
+import { useState } from 'react';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  Bell,
+  Clock,
+  Home,
+  LayoutDashboard,
+  Leaf,
+  Mail,
+  MapPin,
+  Menu,
+  MessageSquare,
+  Phone,
+  ShoppingBag,
+  ShoppingCart,
+  Sparkles,
+  User,
+} from 'lucide-react';
+import { useAuth } from '../../app/AuthContext';
+import { setAppLanguage } from '../../i18n';
+import { cartService } from '../../services/marketService';
+import { adminService } from '../../services/adminService';
+import { Drawer, Modal } from '../ui/Modal';
+import { Button } from '../ui/Button';
+import { formatDate } from '../../utils/format';
+import { useToast } from '../ui/Toast';
+
+export function AppLayout({ children }: { children: React.ReactNode }) {
+  const { t, i18n } = useTranslation();
+  const { user, signOut } = useAuth();
+  const { showToast } = useToast();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const lang = i18n.language === 'bn' ? 'bn' : 'en';
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [newsletterEmail, setNewsletterEmail] = useState('');
+
+  const { data: cart = [] } = useQuery({
+    queryKey: ['cart', user?.id],
+    queryFn: () => (user ? cartService.get(user.id) : []),
+    enabled: Boolean(user),
+  });
+
+  const { data: notifications = [] } = useQuery({
+    queryKey: ['notifications', user?.id],
+    queryFn: () => (user ? adminService.listNotifications(user.id) : Promise.resolve([])),
+    enabled: Boolean(user),
+  });
+
+  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const toggleLanguage = () => {
+    setAppLanguage(lang === 'en' ? 'bn' : 'en');
+  };
+
+  const desktopLinks = [
+    { to: '/', label: t('nav.home') },
+    { to: '/quality', label: t('nav.quality') },
+    { to: '/marketplace', label: t('nav.marketplace') },
+    { to: '/trading', label: t('nav.trading') },
+    { to: '/guides', label: t('nav.guides') },
+    { to: '/insights', label: t('nav.insights') },
+  ];
+
+  const handleMarkAllRead = async () => {
+    if (!user) return;
+    await adminService.markAllNotificationsRead(user.id);
+    await queryClient.invalidateQueries({ queryKey: ['notifications', user.id] });
+  };
+
+  return (
+    <div className="flex min-h-screen flex-col bg-[#FBF9F4] text-[#1E2420]">
+      {/* Reference Top Dark Forest Green Utility Bar */}
+      <div className="hidden bg-[#12372A] px-4 py-2 text-xs text-[#E3F1E8] md:block no-print">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <p>
+            {t('brand.tagline')}{' '}
+            <Link to="/quality/new" className="font-bold text-[#CDE649] underline-offset-2 hover:underline">
+              {t('landing.ctaQuality')}
+            </Link>
+          </p>
+          <div className="flex items-center gap-5">
+            <span className="inline-flex items-center gap-1.5">
+              <Mail className="h-3.5 w-3.5 text-[#CDE649]" aria-hidden="true" />
+              support@patshathi.bd
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Clock className="h-3.5 w-3.5 text-[#CDE649]" aria-hidden="true" />
+              Sat–Thu: 9am–6pm
+            </span>
+          </div>
+        </div>
+      </div>
+
+      {/* Main White Navbar (Brand Left, Links Center, Cart + Lime Pill CTA Right) */}
+      <header className="sticky top-0 z-40 border-b border-[#E5E0D5] bg-white/95 backdrop-blur no-print">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2.5 sm:px-5">
+          {/* Left: Mobile Drawer Button + Brand */}
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label={t('nav.menu')}
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#E5E0D5] bg-[#FBF9F4] text-[#12372A] lg:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+
+            <Link to="/" className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#12372A] text-[#CDE649]">
+                <Leaf className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="leading-tight">
+                <span className="block text-base font-extrabold tracking-tight text-[#12372A] sm:text-lg">
+                  {t('brand.name')}
+                </span>
+                <span className="block text-[11px] font-semibold text-[#1F6B45]">
+                  {t('brand.nameBn')}
+                </span>
+              </div>
+            </Link>
+          </div>
+
+          {/* Center: Desktop Nav Links */}
+          <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex">
+            {desktopLinks.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                end={item.to === '/'}
+                className={({ isActive }) =>
+                  `rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                    isActive
+                      ? 'bg-[#E3F1E8] text-[#12372A]'
+                      : 'text-[#313A34] hover:bg-[#FBF9F4] hover:text-[#12372A]'
+                  }`
+                }
+              >
+                {item.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          {/* Right: Language, Notifications, Cart, Lime Pill CTA */}
+          <div className="flex items-center gap-1.5 sm:gap-2.5">
+            <button
+              type="button"
+              onClick={toggleLanguage}
+              className="flex min-h-[44px] items-center rounded-full border border-[#CFC9BA] bg-[#FBF9F4] px-3 text-xs font-bold text-[#12372A] hover:bg-[#E3F1E8]"
+              aria-label="Switch language"
+            >
+              {lang === 'en' ? 'বাংলা' : 'EN'}
+            </button>
+
+            {user && (
+              <button
+                type="button"
+                onClick={() => setNotifOpen(true)}
+                aria-label={t('nav.notifications')}
+                className="relative hidden h-11 w-11 items-center justify-center rounded-full border border-[#CFC9BA] bg-white text-[#12372A] hover:bg-[#E3F1E8] sm:flex"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#B3261E] px-1 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                )}
+              </button>
+            )}
+
+            <Link
+              to="/cart"
+              aria-label={t('nav.cart')}
+              className="relative flex h-11 w-11 items-center justify-center rounded-full border border-[#CFC9BA] bg-white text-[#12372A] hover:bg-[#E3F1E8]"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              {cartCount > 0 && (
+                <span className="absolute right-1.5 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#1F6B45] px-1 text-[10px] font-bold text-white">
+                  {cartCount}
+                </span>
+              )}
+            </Link>
+
+            {user ? (
+              <Link
+                to="/dashboard"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#12372A] bg-[#CDE649] px-4 py-2 text-xs font-extrabold text-[#12372A] transition-colors hover:bg-[#bdd838]"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="max-w-[100px] truncate">{user.name.split(' ')[0]}</span>
+              </Link>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <Link
+                  to="/login"
+                  className="hidden min-h-[44px] items-center rounded-full border border-[#CFC9BA] bg-white px-4 py-2 text-xs font-bold text-[#12372A] transition-colors hover:bg-[#E3F1E8] sm:inline-flex"
+                >
+                  {t('nav.login')}
+                </Link>
+                <Link
+                  to="/signup"
+                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#12372A] bg-[#CDE649] px-4 py-2 text-xs font-extrabold text-[#12372A] transition-colors hover:bg-[#bdd838] sm:px-5"
+                >
+                  {t('nav.signup')}
+                </Link>
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+
+      {/* Reference-Inspired Dark Forest Green Footer */}
+      <footer className="bg-[#12372A] px-4 pb-24 pt-10 text-[#E3F1E8] lg:pb-10 no-print">
+        <div className="mx-auto max-w-7xl">
+          {/* Top Contact Strip */}
+          <div className="grid items-center gap-5 border-b border-white/15 pb-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#CDE649]">
+                <MapPin className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="text-xs">
+                <p className="font-bold text-white">Service Regions</p>
+                <p className="mt-0.5 text-[#E3F1E8]/80">Faridpur, Jamalpur, Tangail & Dhaka</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#CDE649]">
+                <Mail className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="text-xs">
+                <p className="font-bold text-white">Email Us</p>
+                <p className="mt-0.5 text-[#E3F1E8]/80">support@patshathi.bd</p>
+              </div>
+            </div>
+
+            <div className="flex items-start gap-3">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#CDE649]">
+                <Phone className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div className="text-xs">
+                <p className="font-bold text-white">Farmer Helpline</p>
+                <p className="mt-0.5 text-[#E3F1E8]/80">+880 1700-112233</p>
+              </div>
+            </div>
+
+            <div className="flex lg:justify-end">
+              <Link
+                to="/custom-requests"
+                className="inline-flex min-h-[44px] items-center rounded-full bg-[#CDE649] px-5 py-2 text-xs font-extrabold text-[#12372A] hover:bg-[#bdd838]"
+              >
+                {t('nav.customRequests')}
+              </Link>
+            </div>
+          </div>
+
+          {/* Main Footer Columns */}
+          <div className="grid gap-8 py-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div>
+              <div className="flex items-center gap-2">
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#12372A]">
+                  <Leaf className="h-4 w-4" aria-hidden="true" />
+                </div>
+                <span className="text-lg font-extrabold text-white">
+                  {t('brand.name')} ({t('brand.nameBn')})
+                </span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-[#E3F1E8]/80">
+                {t('landing.footerCopy')} {t('landing.footerNote')}
+              </p>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newsletterEmail.trim()) return;
+                  try {
+                    await adminService.subscribeNewsletter(newsletterEmail, user?.id);
+                    showToast('Subscribed for market price alerts!');
+                    setNewsletterEmail('');
+                  } catch {
+                    showToast('Unable to save subscription right now.', 'error');
+                  }
+                }}
+                className="mt-4 flex overflow-hidden rounded-full bg-white/10 p-1"
+              >
+                <input
+                  type="email"
+                  aria-label="Email for market updates"
+                  placeholder="Email for price alerts"
+                  value={newsletterEmail}
+                  onChange={(e) => setNewsletterEmail(e.target.value)}
+                  className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-[#E3F1E8]/60 focus:outline-none"
+                />
+                <button
+                  type="submit"
+                  className="min-h-[36px] rounded-full bg-[#CDE649] px-4 text-xs font-extrabold text-[#12372A] hover:bg-[#bdd838]"
+                >
+                  Subscribe
+                </button>
+              </form>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-white">Top Links</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#E3F1E8]/85">
+                <li>
+                  <Link to="/" className="hover:text-[#CDE649]">
+                    {t('nav.home')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/quality" className="hover:text-[#CDE649]">
+                    {t('nav.quality')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/guides" className="hover:text-[#CDE649]">
+                    {t('nav.guides')}
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/insights" className="hover:text-[#CDE649]">
+                    {t('nav.insights')}
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-white">Platform Services</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#E3F1E8]/85">
+                <li>
+                  <Link to="/processing" className="hover:text-[#CDE649]">
+                    Processing Intelligence
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/quality/intelligence" className="hover:text-[#CDE649]">
+                    Quality AI & Disputes
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/sustainability" className="hover:text-[#CDE649]">
+                    Waste & Sustainability
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/mill" className="hover:text-[#CDE649]">
+                    Smart Mill Tools
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/trading/intelligence" className="hover:text-[#CDE649]">
+                    Trading & Export Tools
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className="text-sm font-bold text-white">Account & Support</h3>
+              <ul className="mt-3 space-y-2 text-xs text-[#E3F1E8]/85">
+                {user ? (
+                  <>
+                    <li>
+                      <Link to="/dashboard" className="hover:text-[#CDE649]">
+                        {t('nav.dashboard')}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/orders" className="hover:text-[#CDE649]">
+                        {t('nav.orders')}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/profile" className="hover:text-[#CDE649]">
+                        {t('nav.profile')}
+                      </Link>
+                    </li>
+                  </>
+                ) : (
+                  <>
+                    <li>
+                      <Link to="/login" className="hover:text-[#CDE649]">
+                        {t('nav.login')}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link to="/signup" className="hover:text-[#CDE649]">
+                        {t('nav.signup')}
+                      </Link>
+                    </li>
+                  </>
+                )}
+              </ul>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-5 text-[11px] text-[#E3F1E8]/70">
+            <span>© 2026 PatShathi (পাটসাথী). All rights reserved.</span>
+            <span>{t('common.platformDisclaimer')}</span>
+          </div>
+        </div>
+      </footer>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav
+        aria-label="Mobile bottom navigation"
+        className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-[#E5E0D5] bg-white/95 backdrop-blur lg:hidden no-print"
+      >
+        {[
+          { to: '/', label: t('nav.home'), icon: Home },
+          { to: '/quality', label: t('nav.qualityShort'), icon: Sparkles },
+          { to: '/marketplace', label: t('nav.marketShort'), icon: ShoppingBag },
+          { to: '/assistant', label: t('nav.assistantShort'), icon: MessageSquare },
+          { to: user ? '/dashboard' : '/login', label: t('nav.account'), icon: User },
+        ].map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === '/'}
+              className={({ isActive }) =>
+                `flex min-h-[56px] flex-col items-center justify-center gap-0.5 text-[11px] font-semibold ${
+                  isActive ? 'text-[#1F6B45]' : 'text-[#4A534D]'
+                }`
+              }
+            >
+              <Icon className="h-5 w-5" aria-hidden="true" />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      {/* Mobile Menu Drawer */}
+      <Drawer
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        title={`${t('brand.name')} (${t('brand.nameBn')})`}
+      >
+        <div className="flex flex-col gap-1.5">
+          {[
+            { to: '/', label: t('nav.home') },
+            { to: '/quality', label: t('nav.quality') },
+            { to: '/quality/intelligence', label: 'Quality AI & Heatmap' },
+            { to: '/processing', label: 'Processing & RettingSense' },
+            { to: '/sustainability', label: 'Waste & Sustainability' },
+            { to: '/mill', label: 'Smart Mill Tools' },
+            { to: '/quality/compare', label: t('nav.compare') },
+            { to: '/trading', label: t('nav.trading') },
+            { to: '/trading/intelligence', label: 'Buyer Matching & Export' },
+            { to: '/insights', label: t('nav.insights') },
+            { to: '/guides', label: t('nav.guides') },
+            { to: '/assistant', label: t('nav.assistant') },
+            { to: '/marketplace', label: t('nav.marketplace') },
+            { to: '/custom-requests', label: t('nav.customRequests') },
+            ...(user
+              ? [
+                  { to: '/dashboard', label: t('nav.dashboard') },
+                  { to: '/orders', label: t('nav.orders') },
+                  { to: '/requests', label: t('nav.requests') },
+                  { to: '/profile', label: t('nav.profile') },
+                  ...(user.role === 'grader' ? [{ to: '/expert', label: t('nav.expert') }] : []),
+                  ...(user.sellerStatus === 'approved'
+                    ? [{ to: '/seller', label: t('nav.seller') }]
+                    : [{ to: '/seller/apply', label: t('nav.sellerApply') }]),
+                  ...(user.role === 'admin' ? [{ to: '/admin', label: t('nav.admin') }] : []),
+                ]
+              : [
+                  { to: '/login', label: t('nav.login') },
+                  { to: '/signup', label: t('nav.signup') },
+                ]),
+          ].map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              onClick={() => setMobileMenuOpen(false)}
+              className="flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold text-[#12372A] hover:bg-[#E3F1E8]"
+            >
+              {link.label}
+            </Link>
+          ))}
+
+          {user && (
+            <Button
+              variant="ghost"
+              className="mt-4"
+              onClick={async () => {
+                setMobileMenuOpen(false);
+                await signOut();
+                navigate('/');
+              }}
+            >
+              {t('nav.logout')}
+            </Button>
+          )}
+        </div>
+      </Drawer>
+
+      {/* Notifications Modal */}
+      <Modal
+        open={notifOpen}
+        onClose={() => setNotifOpen(false)}
+        title={t('nav.notifications')}
+      >
+        <div className="space-y-3">
+          {notifications.length > 0 && (
+            <div className="flex justify-end">
+              <Button variant="ghost" onClick={() => void handleMarkAllRead()}>
+                {t('common.markAllRead')}
+              </Button>
+            </div>
+          )}
+          {notifications.length === 0 ? (
+            <p className="py-6 text-center text-sm text-[#555F59]">
+              {t('common.noNotifications')}
+            </p>
+          ) : (
+            notifications.map((item) => (
+              <div
+                key={item.id}
+                className={`rounded-xl border p-3.5 ${
+                  item.read
+                    ? 'border-[#E5E0D5] bg-white'
+                    : 'border-[#1F6B45]/40 bg-[#E3F1E8]/50'
+                }`}
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-sm font-bold text-[#12372A]">
+                    {lang === 'bn' && item.titleBn ? item.titleBn : item.title}
+                  </p>
+                  <span className="text-xs text-[#555F59]">
+                    {formatDate(item.createdAt, lang)}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-[#313A34]">
+                  {lang === 'bn' && item.messageBn ? item.messageBn : item.message}
+                </p>
+                {item.link && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await adminService.markNotificationRead(item.id);
+                      await queryClient.invalidateQueries({ queryKey: ['notifications', user?.id] });
+                      setNotifOpen(false);
+                      navigate(item.link!);
+                    }}
+                    className="mt-2 text-xs font-bold text-[#1F6B45] hover:underline"
+                  >
+                    {t('common.viewDetails')} →
+                  </button>
+                )}
+              </div>
+            ))
+          )}
+        </div>
+      </Modal>
+    </div>
+  );
+}
