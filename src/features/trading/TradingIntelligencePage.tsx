@@ -217,7 +217,10 @@ export function TradingIntelligencePage() {
                 </div>
               </div>
 
-              <div className="card-surface space-y-4 bg-[#12372A] p-6 text-white lg:col-span-5">
+              <div
+              className="card-surface space-y-4 p-6 text-white shadow-lg lg:col-span-5"
+              style={{ backgroundColor: '#12372A', borderColor: '#1F6B45', color: '#FFFFFF' }}
+            >
                 <div className="flex items-center justify-between">
                   <h2 className="flex items-center gap-2 text-lg font-extrabold text-white">
                     <Handshake className="h-5 w-5 text-[#CDE649]" aria-hidden="true" />
@@ -228,7 +231,7 @@ export function TradingIntelligencePage() {
 
                 {batches.length > 0 && (
                   <div>
-                    <label className="mb-1 block text-xs font-semibold text-[#E3F1E8]">
+                    <label className="mb-1 block text-xs font-semibold text-[#CDE649]">
                       {isBn ? 'ব্যাচ নির্বাচন করুন' : 'Select listing'}
                     </label>
                     <select
@@ -246,15 +249,15 @@ export function TradingIntelligencePage() {
                 )}
 
                 {negotiation && selectedNegBatch && (
-                  <div className="space-y-3 rounded-xl bg-white/10 p-4 text-sm">
+                  <div className="space-y-3 rounded-xl border border-white/10 bg-white/10 p-4 text-sm text-white">
                     <div className="flex justify-between">
-                      <span className="text-[#E3F1E8]/80">
+                      <span className="text-[#E3F1E8]">
                         {isBn ? 'বিক্রেতার প্রত্যাশিত দর' : 'Seller Expected'}
                       </span>
                       <strong>{formatCurrencyBdt(selectedNegBatch.expectedPriceBdt, lang)}</strong>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#E3F1E8]/80">
+                      <span className="text-[#E3F1E8]">
                         {isBn ? 'আঞ্চলিক বাজার গড়' : 'Regional Market Avg'}
                       </span>
                       <strong>{formatCurrencyBdt(negotiation.regionalAvgBdt, lang)}</strong>
