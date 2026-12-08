@@ -13,14 +13,21 @@ import { useToast } from '../../components/ui/Toast';
 import { JUTE_DISTRICTS, formatDate } from '../../utils/format';
 import type { GuideRequestTopic } from '../../types';
 
-const REQUEST_TOPICS: Array<{ value: GuideRequestTopic; label: string }> = [
-  { value: 'retting', label: 'Retting & Water Management' },
-  { value: 'drying', label: 'Sun Drying & Moisture' },
-  { value: 'storage', label: 'Baling & Godown Storage' },
-  { value: 'grading', label: 'BJRI Fibre Grading' },
-  { value: 'pest_disease', label: 'Pest & Disease Care' },
-  { value: 'other', label: 'Other Farming Topic' },
+const REQUEST_TOPICS: Array<{ value: GuideRequestTopic; label: string; labelBn: string }> = [
+  { value: 'retting', label: 'Retting & Water Management', labelBn: 'জাগ দেওয়া ও পানি ব্যবস্থাপনা' },
+  { value: 'drying', label: 'Sun Drying & Moisture', labelBn: 'রোদে শুকানো ও আর্দ্রতা' },
+  { value: 'storage', label: 'Baling & Godown Storage', labelBn: 'বেল করা ও গুদাম সংরক্ষণ' },
+  { value: 'grading', label: 'BJRI Fibre Grading', labelBn: 'বিজেআরআই আঁশ গ্রেডিং' },
+  { value: 'pest_disease', label: 'Pest & Disease Care', labelBn: 'রোগ ও পোকামাকড় পরিচর্যা' },
+  { value: 'other', label: 'Other Farming Topic', labelBn: 'অন্যান্য চাষাবাদ বিষয়' },
 ];
+
+const TOPIC_FILTER_LABELS: Record<string, { en: string; bn: string }> = {
+  retting: { en: 'Retting', bn: 'জাগ দেওয়া' },
+  drying: { en: 'Drying', bn: 'শুকানো' },
+  storage: { en: 'Storage', bn: 'সংরক্ষণ' },
+  grading: { en: 'Grading', bn: 'গ্রেডিং' },
+};
 
 export function GuidesPage() {
   const { user } = useAuth();
@@ -28,6 +35,7 @@ export function GuidesPage() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const lang = i18n.language === 'bn' ? 'bn' : 'en';
+  const isBn = lang === 'bn';
 
   const [activeTab, setActiveTab] = useState<'guides' | 'ask'>('guides');
   const [topic, setTopic] = useState<string>('all');
@@ -60,7 +68,12 @@ export function GuidesPage() {
     e.preventDefault();
     const finalName = (requesterName || user?.name || '').trim();
     if (!finalName || !reqTitle.trim() || !reqDetails.trim()) {
-      showToast('Please fill in your name, guide topic title, and details.', 'error');
+      showToast(
+        isBn
+          ? 'অনুগ্রহ করে আপনার নাম, নির্দেশিকার শিরোনাম ও বিস্তারিত পূরণ করুন।'
+          : 'Please fill in your name, guide topic title, and details.',
+        'error',
+      );
       return;
     }
     setSubmittingReq(true);
@@ -76,10 +89,18 @@ export function GuidesPage() {
       setReqTitle('');
       setReqDetails('');
       await queryClient.invalidateQueries({ queryKey: ['guide-requests'] });
-      showToast('Guide request submitted to PatShathi experts!');
+      showToast(
+        isBn
+          ? 'নির্দেশিকার অনুরোধ পাটসাথী বিশেষজ্ঞদের কাছে পাঠানো হয়েছে!'
+          : 'Guide request submitted to PatShathi experts!',
+      );
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : 'Unable to submit guide request.',
+        err instanceof Error
+          ? err.message
+          : isBn
+            ? 'নির্দেশিকার অনুরোধ পাঠানো যায়নি।'
+            : 'Unable to submit guide request.',
         'error',
       );
     } finally {
@@ -94,9 +115,12 @@ export function GuidesPage() {
       setAnsweringId(null);
       setAnswerText('');
       await queryClient.invalidateQueries({ queryKey: ['guide-requests'] });
-      showToast('Guide answer published');
+      showToast(isBn ? 'নির্দেশিকার উত্তর প্রকাশিত হয়েছে' : 'Guide answer published');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to save answer', 'error');
+      showToast(
+        err instanceof Error ? err.message : isBn ? 'উত্তর সংরক্ষণ করা যায়নি' : 'Unable to save answer',
+        'error',
+      );
     }
   };
 
@@ -121,7 +145,7 @@ export function GuidesPage() {
             }`}
           >
             <BookOpen className="h-4 w-4" aria-hidden="true" />
-            <span>Verified Guides ({guides.length})</span>
+            <span>{isBn ? `যাচাইকৃত নির্দেশিকা (${guides.length})` : `Verified Guides (${guides.length})`}</span>
           </button>
           <button
             type="button"
@@ -133,7 +157,9 @@ export function GuidesPage() {
             }`}
           >
             <MessageSquarePlus className="h-4 w-4" aria-hidden="true" />
-            <span>Ask for a Guide ({guideRequests.length})</span>
+            <span>
+              {isBn ? `নির্দেশিকা অনুরোধ (${guideRequests.length})` : `Ask for a Guide (${guideRequests.length})`}
+            </span>
           </button>
         </div>
       </div>
@@ -155,7 +181,11 @@ export function GuidesPage() {
                         : 'border-[#CFC9BA] bg-white text-[#12372A] hover:bg-[#E3F1E8]'
                     }`}
                   >
-                    {item === 'all' ? t('common.all') : item}
+                    {item === 'all'
+                      ? t('common.all')
+                      : isBn
+                        ? TOPIC_FILTER_LABELS[item]?.bn ?? item
+                        : TOPIC_FILTER_LABELS[item]?.en ?? item}
                   </button>
                 ))}
               </div>
@@ -173,7 +203,9 @@ export function GuidesPage() {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-[#1F6B45]">
                           <BookOpen className="h-4 w-4" aria-hidden="true" />
-                          {guide.topic}
+                          {isBn
+                            ? TOPIC_FILTER_LABELS[guide.topic]?.bn ?? guide.topic
+                            : guide.topic}
                         </span>
                         <DataLabel type="Verified" />
                       </div>
@@ -197,7 +229,7 @@ export function GuidesPage() {
                       </ul>
 
                       <p className="mt-4 border-t border-[#F0ECE1] pt-3 text-xs text-[#555F59]">
-                        {guide.verifiedBy} • Updated {guide.updatedAt}
+                        {guide.verifiedBy} • {isBn ? 'হালনাগাদ' : 'Updated'} {guide.updatedAt}
                       </p>
                     </article>
                   ))}
@@ -208,15 +240,19 @@ export function GuidesPage() {
               <div className="card-surface flex flex-wrap items-center justify-between gap-4 border border-[#1F6B45]/25 bg-[#E3F1E8]/45 p-5">
                 <div>
                   <h3 className="text-base font-extrabold text-[#12372A]">
-                    Need a specific farming guide for your field?
+                    {isBn
+                      ? 'আপনার জমির জন্য নির্দিষ্ট কোনো নির্দেশিকা প্রয়োজন?'
+                      : 'Need a specific farming guide for your field?'}
                   </h3>
                   <p className="mt-0.5 text-xs text-[#434A45]">
-                    Farmers can request custom Bangla/English guides on retting, pests, drying, or grading.
+                    {isBn
+                      ? 'চাষিরা জাগ দেওয়া, পোকামাকড়, শুকানো বা গ্রেডিং নিয়ে বাংলা/ইংরেজি নির্দেশিকার অনুরোধ করতে পারেন।'
+                      : 'Farmers can request custom Bangla/English guides on retting, pests, drying, or grading.'}
                   </p>
                 </div>
                 <Button variant="dark" onClick={() => setActiveTab('ask')}>
                   <MessageSquarePlus className="h-4 w-4" />
-                  Ask for a Guide
+                  {isBn ? 'নির্দেশিকা অনুরোধ করুন' : 'Ask for a Guide'}
                 </Button>
               </div>
             </>
@@ -227,24 +263,26 @@ export function GuidesPage() {
                   <HelpCircle className="h-5 w-5 text-[#1F6B45]" aria-hidden="true" />
                   <div>
                     <h2 className="text-lg font-extrabold text-[#12372A]">
-                      Ask for a Farmer Guide
+                      {isBn ? 'কৃষক নির্দেশিকার অনুরোধ করুন' : 'Ask for a Farmer Guide'}
                     </h2>
                     <p className="text-xs text-[#4A534D]">
-                      Request a step-by-step farming or post-harvest guide from PatShathi agronomists & graders. Saved directly to Supabase.
+                      {isBn
+                        ? 'পাটসাথী কৃষিবিদ ও গ্রেডারদের কাছ থেকে ধাপে ধাপে চাষাবাদ বা ফসল-পরবর্তী নির্দেশিকা চান।'
+                        : 'Request a step-by-step farming or post-harvest guide from PatShathi agronomists & graders. Saved directly to Supabase.'}
                     </p>
                   </div>
                 </div>
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <Input
-                    label="Your name"
+                    label={isBn ? 'আপনার নাম' : 'Your name'}
                     required
-                    placeholder="e.g. Rahim Uddin"
+                    placeholder={isBn ? 'যেমন: রহিম উদ্দিন' : 'e.g. Rahim Uddin'}
                     value={requesterName || user?.name || ''}
                     onChange={(e) => setRequesterName(e.target.value)}
                   />
                   <Select
-                    label="District"
+                    label={t('quality.district')}
                     required
                     value={district}
                     onChange={(e) => setDistrict(e.target.value)}
@@ -258,74 +296,97 @@ export function GuidesPage() {
                 </div>
 
                 <Select
-                  label="Guide topic"
+                  label={isBn ? 'নির্দেশিকার বিষয়' : 'Guide topic'}
                   required
                   value={reqTopic}
                   onChange={(e) => setReqTopic(e.target.value as GuideRequestTopic)}
                 >
                   {REQUEST_TOPICS.map((item) => (
                     <option key={item.value} value={item.value}>
-                      {item.label}
+                      {isBn ? item.labelBn : item.label}
                     </option>
                   ))}
                 </Select>
 
                 <Input
-                  label="What guide do you need?"
+                  label={isBn ? 'কী বিষয়ে নির্দেশিকা প্রয়োজন?' : 'What guide do you need?'}
                   required
-                  placeholder="e.g. How to ret jute in low water during late August?"
+                  placeholder={
+                    isBn
+                      ? 'যেমন: ভাদ্র মাসে কম পানিতে কীভাবে পাট জাগ দেব?'
+                      : 'e.g. How to ret jute in low water during late August?'
+                  }
                   value={reqTitle}
                   onChange={(e) => setReqTitle(e.target.value)}
                 />
 
                 <Textarea
-                  label="Describe your field situation or question"
+                  label={isBn ? 'মাঠের অবস্থা বা প্রশ্ন বিস্তারিত লিখুন' : 'Describe your field situation or question'}
                   required
                   rows={3}
-                  placeholder="Mention jute variety (Tossa/Deshi), water condition, crop age, or symptoms..."
+                  placeholder={
+                    isBn
+                      ? 'পাটের জাত (তোষা/দেশি), পানির অবস্থা, গাছের বয়স বা লক্ষণ উল্লেখ করুন...'
+                      : 'Mention jute variety (Tossa/Deshi), water condition, crop age, or symptoms...'
+                  }
                   value={reqDetails}
                   onChange={(e) => setReqDetails(e.target.value)}
                 />
 
                 <Button type="submit" variant="dark" loading={submittingReq}>
                   <MessageSquarePlus className="h-4 w-4" />
-                  Submit Guide Request
+                  {isBn ? 'নির্দেশিকার অনুরোধ পাঠান' : 'Submit Guide Request'}
                 </Button>
               </form>
 
               <div className="space-y-3">
                 <h3 className="text-base font-extrabold text-[#12372A]">
-                  Farmer Guide Requests ({guideRequests.length})
+                  {isBn
+                    ? `চাষিদের নির্দেশিকা অনুরোধসমূহ (${guideRequests.length})`
+                    : `Farmer Guide Requests (${guideRequests.length})`}
                 </h3>
                 {loadingRequests ? (
                   <Skeleton rows={2} />
                 ) : guideRequests.length === 0 ? (
                   <p className="rounded-2xl border border-[#E5E0D5] bg-white p-5 text-sm text-[#555F59]">
-                    No guide requests yet. Be the first farmer to ask for a new guide!
+                    {isBn
+                      ? 'এখনো কোনো নির্দেশিকার অনুরোধ নেই। প্রথম অনুরোধটি পাঠান!'
+                      : 'No guide requests yet. Be the first farmer to ask for a new guide!'}
                   </p>
                 ) : (
                   guideRequests.map((req) => (
                     <div key={req.id} className="card-surface space-y-2 p-5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <span className="rounded-full bg-[#E3F1E8] px-2.5 py-0.5 text-xs font-bold uppercase text-[#12372A]">
-                          {req.topic.replace('_', ' ')}
+                          {isBn
+                            ? REQUEST_TOPICS.find((tItem) => tItem.value === req.topic)?.labelBn ??
+                              req.topic.replace('_', ' ')
+                            : req.topic.replace('_', ' ')}
                         </span>
                         <StatusBadge
                           status={req.status === 'open' ? 'pending' : 'approved'}
-                          label={req.status}
+                          label={
+                            req.status === 'open'
+                              ? isBn
+                                ? 'অপেক্ষমাণ'
+                                : 'open'
+                              : isBn
+                                ? 'উত্তর দেওয়া হয়েছে'
+                                : req.status
+                          }
                         />
                       </div>
                       <h4 className="text-base font-extrabold text-[#12372A]">{req.title}</h4>
                       <p className="text-sm text-[#313A34]">{req.details}</p>
                       <p className="text-xs text-[#555F59]">
-                        Asked by <strong>{req.requesterName}</strong> ({req.district}) •{' '}
+                        {isBn ? 'প্রশ্নকারী:' : 'Asked by'} <strong>{req.requesterName}</strong> ({req.district}) •{' '}
                         {formatDate(req.createdAt, lang)}
                       </p>
 
                       {req.answerNote && (
                         <div className="mt-2 rounded-xl border border-[#1F6B45]/25 bg-[#E3F1E8]/45 p-3.5 text-sm text-[#12372A]">
                           <p className="text-xs font-extrabold uppercase text-[#1F6B45]">
-                            Expert Answer ({req.answeredBy ?? 'PatShathi Expert'})
+                            {isBn ? 'বিশেষজ্ঞের উত্তর' : 'Expert Answer'} ({req.answeredBy ?? (isBn ? 'পাটসাথী বিশেষজ্ঞ' : 'PatShathi Expert')})
                           </p>
                           <p className="mt-1">{req.answerNote}</p>
                         </div>
@@ -336,14 +397,14 @@ export function GuidesPage() {
                           {answeringId === req.id ? (
                             <div className="space-y-2">
                               <Textarea
-                                label="Write guide answer"
+                                label={isBn ? 'নির্দেশিকার উত্তর লিখুন' : 'Write guide answer'}
                                 rows={2}
                                 value={answerText}
                                 onChange={(e) => setAnswerText(e.target.value)}
                               />
                               <div className="flex gap-2">
                                 <Button onClick={() => void handleAnswerRequest(req.id)}>
-                                  Publish Answer
+                                  {isBn ? 'উত্তর প্রকাশ করুন' : 'Publish Answer'}
                                 </Button>
                                 <Button variant="ghost" onClick={() => setAnsweringId(null)}>
                                   {t('common.cancel')}
@@ -358,7 +419,13 @@ export function GuidesPage() {
                                 setAnswerText(req.answerNote ?? '');
                               }}
                             >
-                              {req.answerNote ? 'Edit Answer' : 'Answer Farmer Request'}
+                              {req.answerNote
+                                ? isBn
+                                  ? 'উত্তর সম্পাদনা করুন'
+                                  : 'Edit Answer'
+                                : isBn
+                                  ? 'চাষির অনুরোধের উত্তর দিন'
+                                  : 'Answer Farmer Request'}
                             </Button>
                           )}
                         </div>

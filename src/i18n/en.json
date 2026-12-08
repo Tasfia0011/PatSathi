@@ -32,7 +32,12 @@
     "logout": "Sign out",
     "menu": "Menu",
     "compare": "Compare Batches",
-    "sensors": "Moisture Sensors"
+    "sensors": "Moisture Sensors",
+    "qualityIntel": "Quality AI & Heatmap",
+    "processing": "RettingSense & Costing",
+    "sustainability": "Waste & Sustainability",
+    "mill": "Smart Mill Tools",
+    "tradingIntel": "Trading & Export AI"
   },
   "common": {
     "loading": "Loading...",

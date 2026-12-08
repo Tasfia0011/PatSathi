@@ -91,7 +91,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </span>
             <span className="inline-flex items-center gap-1.5">
               <Clock className="h-3.5 w-3.5 text-[#CDE649]" aria-hidden="true" />
-              Sat–Thu: 9am–6pm
+              {lang === 'bn' ? 'শনি–বৃহঃ: সকাল ৯টা–সন্ধ্যা ৬টা' : 'Sat–Thu: 9am–6pm'}
             </span>
           </div>
         </div>
@@ -227,8 +227,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <MapPin className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-white">Service Regions</p>
-                <p className="mt-0.5 text-[#E3F1E8]/80">Faridpur, Jamalpur, Tangail & Dhaka</p>
+                <p className="font-bold text-white">{lang === 'bn' ? 'সেবা এলাকা' : 'Service Regions'}</p>
+                <p className="mt-0.5 text-[#E3F1E8]/80">
+                  {lang === 'bn' ? 'ফরিদপুর, জামালপুর, টাঙ্গাইল ও ঢাকা' : 'Faridpur, Jamalpur, Tangail & Dhaka'}
+                </p>
               </div>
             </div>
 
@@ -237,7 +239,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Mail className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-white">Email Us</p>
+                <p className="font-bold text-white">{lang === 'bn' ? 'ইমেইল করুন' : 'Email Us'}</p>
                 <p className="mt-0.5 text-[#E3F1E8]/80">support@patshathi.bd</p>
               </div>
             </div>
@@ -247,7 +249,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 <Phone className="h-5 w-5" aria-hidden="true" />
               </div>
               <div className="text-xs">
-                <p className="font-bold text-white">Farmer Helpline</p>
+                <p className="font-bold text-white">{lang === 'bn' ? 'কৃষক হেল্পলাইন' : 'Farmer Helpline'}</p>
                 <p className="mt-0.5 text-[#E3F1E8]/80">+880 1700-112233</p>
               </div>
             </div>
@@ -283,18 +285,27 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   if (!newsletterEmail.trim()) return;
                   try {
                     await adminService.subscribeNewsletter(newsletterEmail, user?.id);
-                    showToast('Subscribed for market price alerts!');
+                    showToast(
+                      lang === 'bn'
+                        ? 'বাজারদর আপডেটের জন্য সাবস্ক্রিপশন সম্পন্ন হয়েছে!'
+                        : 'Subscribed for market price alerts!',
+                    );
                     setNewsletterEmail('');
                   } catch {
-                    showToast('Unable to save subscription right now.', 'error');
+                    showToast(
+                      lang === 'bn'
+                        ? 'এই মুহূর্তে সাবস্ক্রিপশন সংরক্ষণ করা যায়নি।'
+                        : 'Unable to save subscription right now.',
+                      'error',
+                    );
                   }
                 }}
                 className="mt-4 flex overflow-hidden rounded-full bg-white/10 p-1"
               >
                 <input
                   type="email"
-                  aria-label="Email for market updates"
-                  placeholder="Email for price alerts"
+                  aria-label={lang === 'bn' ? 'বাজার আপডেটের জন্য ইমেইল' : 'Email for market updates'}
+                  placeholder={lang === 'bn' ? 'দর আপডেটের ইমেইল' : 'Email for price alerts'}
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
                   className="min-w-0 flex-1 bg-transparent px-3 text-xs text-white placeholder:text-[#E3F1E8]/60 focus:outline-none"
@@ -303,13 +314,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   type="submit"
                   className="min-h-[36px] rounded-full bg-[#CDE649] px-4 text-xs font-extrabold text-[#12372A] hover:bg-[#bdd838]"
                 >
-                  Subscribe
+                  {lang === 'bn' ? 'সাবস্ক্রাইব' : 'Subscribe'}
                 </button>
               </form>
             </div>
 
             <div>
-              <h3 className="text-sm font-bold text-white">Top Links</h3>
+              <h3 className="text-sm font-bold text-white">{lang === 'bn' ? 'গুরুত্বপূর্ণ লিংক' : 'Top Links'}</h3>
               <ul className="mt-3 space-y-2 text-xs text-[#E3F1E8]/85">
                 <li>
                   <Link to="/" className="hover:text-[#CDE649]">
@@ -335,38 +346,38 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             </div>
 
             <div>
-              <h3 className="text-sm font-bold text-white">Platform Services</h3>
+              <h3 className="text-sm font-bold text-white">{lang === 'bn' ? 'প্ল্যাটফর্ম সেবাসমূহ' : 'Platform Services'}</h3>
               <ul className="mt-3 space-y-2 text-xs text-[#E3F1E8]/85">
                 <li>
                   <Link to="/processing" className="hover:text-[#CDE649]">
-                    Processing Intelligence
+                    {t('nav.processing')}
                   </Link>
                 </li>
                 <li>
                   <Link to="/quality/intelligence" className="hover:text-[#CDE649]">
-                    Quality AI & Disputes
+                    {t('nav.qualityIntel')}
                   </Link>
                 </li>
                 <li>
                   <Link to="/sustainability" className="hover:text-[#CDE649]">
-                    Waste & Sustainability
+                    {t('nav.sustainability')}
                   </Link>
                 </li>
                 <li>
                   <Link to="/mill" className="hover:text-[#CDE649]">
-                    Smart Mill Tools
+                    {t('nav.mill')}
                   </Link>
                 </li>
                 <li>
                   <Link to="/trading/intelligence" className="hover:text-[#CDE649]">
-                    Trading & Export Tools
+                    {t('nav.tradingIntel')}
                   </Link>
                 </li>
               </ul>
             </div>
 
             <div>
-              <h3 className="text-sm font-bold text-white">Account & Support</h3>
+              <h3 className="text-sm font-bold text-white">{lang === 'bn' ? 'অ্যাকাউন্ট ও সহায়তা' : 'Account & Support'}</h3>
               <ul className="mt-3 space-y-2 text-xs text-[#E3F1E8]/85">
                 {user ? (
                   <>
@@ -405,7 +416,11 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-white/15 pt-5 text-[11px] text-[#E3F1E8]/70">
-            <span>© 2026 PatShathi (পাটসাথী). All rights reserved.</span>
+            <span>
+              {lang === 'bn'
+                ? '© ২০২৬ পাটসাথী (PatShathi)। সর্বস্বত্ব সংরক্ষিত।'
+                : '© 2026 PatShathi (পাটসাথী). All rights reserved.'}
+            </span>
             <span>{t('common.platformDisclaimer')}</span>
           </div>
         </div>
@@ -452,13 +467,13 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {[
             { to: '/', label: t('nav.home') },
             { to: '/quality', label: t('nav.quality') },
-            { to: '/quality/intelligence', label: 'Quality AI & Heatmap' },
-            { to: '/processing', label: 'Processing & RettingSense' },
-            { to: '/sustainability', label: 'Waste & Sustainability' },
-            { to: '/mill', label: 'Smart Mill Tools' },
+            { to: '/quality/intelligence', label: t('nav.qualityIntel') },
+            { to: '/processing', label: t('nav.processing') },
+            { to: '/sustainability', label: t('nav.sustainability') },
+            { to: '/mill', label: t('nav.mill') },
             { to: '/quality/compare', label: t('nav.compare') },
             { to: '/trading', label: t('nav.trading') },
-            { to: '/trading/intelligence', label: 'Buyer Matching & Export' },
+            { to: '/trading/intelligence', label: t('nav.tradingIntel') },
             { to: '/insights', label: t('nav.insights') },
             { to: '/guides', label: t('nav.guides') },
             { to: '/assistant', label: t('nav.assistant') },

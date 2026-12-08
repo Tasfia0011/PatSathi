@@ -33,6 +33,7 @@ export function DashboardPage() {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'bn' ? 'bn' : 'en';
+  const isBn = lang === 'bn';
 
   const { data: samples = [], isLoading: loadingSamples } = useQuery({
     queryKey: ['dash-samples', user?.id],
@@ -114,35 +115,51 @@ export function DashboardPage() {
                 <Link to="/quality/new" className="card-surface bg-[#E3F1E8]/60 p-5 hover:shadow-md">
                   <Award className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
                   <p className="mt-3 text-lg font-bold text-[#12372A]">{t('quality.newSample')}</p>
-                  <p className="mt-1 text-xs text-[#434A45]">Start guided quality assessment</p>
+                  <p className="mt-1 text-xs text-[#434A45]">
+                    {isBn ? 'নির্দেশিত মান মূল্যায়ন শুরু করুন' : 'Start guided quality assessment'}
+                  </p>
                 </Link>
 
                 <Link to="/quality" className="card-surface p-5 hover:shadow-md">
-                  <p className="text-xs font-semibold uppercase text-[#555F59]">My Reports</p>
+                  <p className="text-xs font-semibold uppercase text-[#555F59]">
+                    {isBn ? 'আমার প্রতিবেদন' : 'My Reports'}
+                  </p>
                   <p className="mt-2 text-3xl font-extrabold text-[#12372A]">{samples.length}</p>
-                  <p className="mt-1 text-xs text-[#1F6B45]">View quality passports →</p>
+                  <p className="mt-1 text-xs text-[#1F6B45]">
+                    {isBn ? 'মান পাসপোর্ট দেখুন →' : 'View quality passports →'}
+                  </p>
                 </Link>
 
                 <Link to="/trading/new" className="card-surface p-5 hover:shadow-md">
-                  <p className="text-xs font-semibold uppercase text-[#555F59]">My Batches</p>
+                  <p className="text-xs font-semibold uppercase text-[#555F59]">
+                    {isBn ? 'আমার ব্যাচসমূহ' : 'My Batches'}
+                  </p>
                   <p className="mt-2 text-3xl font-extrabold text-[#12372A]">
                     {batches.filter((b) => b.farmerId === user.id).length}
                   </p>
-                  <p className="mt-1 text-xs text-[#1F6B45]">Publish raw-jute listing →</p>
+                  <p className="mt-1 text-xs text-[#1F6B45]">
+                    {isBn ? 'কাঁচা পাটের ব্যাচ প্রকাশ করুন →' : 'Publish raw-jute listing →'}
+                  </p>
                 </Link>
 
                 <Link to="/requests" className="card-surface p-5 hover:shadow-md">
-                  <p className="text-xs font-semibold uppercase text-[#555F59]">New Requests</p>
+                  <p className="text-xs font-semibold uppercase text-[#555F59]">
+                    {isBn ? 'নতুন অনুরোধ' : 'New Requests'}
+                  </p>
                   <p className="mt-2 text-3xl font-extrabold text-[#12372A]">
                     {requests.filter((r) => r.farmerId === user.id && r.status === 'pending').length}
                   </p>
-                  <p className="mt-1 text-xs text-[#1F6B45]">Review buyer offers →</p>
+                  <p className="mt-1 text-xs text-[#1F6B45]">
+                    {isBn ? 'ক্রেতার প্রস্তাব দেখুন →' : 'Review buyer offers →'}
+                  </p>
                 </Link>
               </div>
 
               <div className="card-surface p-5">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="text-lg font-bold text-[#12372A]">Recent Sample Reports</h2>
+                  <h2 className="text-lg font-bold text-[#12372A]">
+                    {isBn ? 'সাম্প্রতিক নমুনা প্রতিবেদন' : 'Recent Sample Reports'}
+                  </h2>
                   <Link to="/quality/new">
                     <Button>
                       <Plus className="h-4 w-4" />
@@ -176,25 +193,37 @@ export function DashboardPage() {
             <div className="grid gap-4 sm:grid-cols-3">
               <Link to="/orders" className="card-surface p-5 hover:shadow-md">
                 <ShoppingBag className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">My Orders</p>
+                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">
+                  {t('nav.orders')}
+                </p>
                 <p className="mt-1 text-3xl font-extrabold text-[#12372A]">{orders.length}</p>
-                <p className="mt-1 text-xs text-[#1F6B45]">Track purchases →</p>
+                <p className="mt-1 text-xs text-[#1F6B45]">
+                  {isBn ? 'অর্ডার ট্র্যাক করুন →' : 'Track purchases →'}
+                </p>
               </Link>
 
               <Link to="/cart" className="card-surface p-5 hover:shadow-md">
                 <ShoppingCart className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">Cart Items</p>
+                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">
+                  {isBn ? 'কার্টের পণ্য' : 'Cart Items'}
+                </p>
                 <p className="mt-1 text-3xl font-extrabold text-[#12372A]">{cartCount}</p>
-                <p className="mt-1 text-xs text-[#1F6B45]">Go to cart →</p>
+                <p className="mt-1 text-xs text-[#1F6B45]">
+                  {isBn ? 'কার্টে যান →' : 'Go to cart →'}
+                </p>
               </Link>
 
               <Link to="/custom-requests" className="card-surface p-5 hover:shadow-md">
                 <Package className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">Custom Requests</p>
+                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">
+                  {t('nav.customRequests')}
+                </p>
                 <p className="mt-1 text-3xl font-extrabold text-[#12372A]">
                   {customReqs.filter((c) => c.buyerId === user.id).length}
                 </p>
-                <p className="mt-1 text-xs text-[#1F6B45]">Request bulk or custom items →</p>
+                <p className="mt-1 text-xs text-[#1F6B45]">
+                  {isBn ? 'বাল্ক বা কাস্টম পণ্যের অনুরোধ করুন →' : 'Request bulk or custom items →'}
+                </p>
               </Link>
             </div>
           )}
@@ -210,18 +239,24 @@ export function DashboardPage() {
                   </h2>
                 </div>
                 <Link to="/seller">
-                  <Button variant="secondary">Open Seller Hub</Button>
+                  <Button variant="secondary">
+                    {isBn ? 'বিক্রেতা কেন্দ্র খুলুন' : 'Open Seller Hub'}
+                  </Button>
                 </Link>
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-xl bg-white p-3.5">
-                  <p className="text-xs text-[#555F59]">Active Products</p>
+                  <p className="text-xs text-[#555F59]">
+                    {isBn ? 'সক্রিয় পণ্য' : 'Active Products'}
+                  </p>
                   <p className="text-2xl font-extrabold text-[#12372A]">
                     {sellerProducts.filter((p) => !p.archived).length}
                   </p>
                 </div>
                 <div className="rounded-xl bg-white p-3.5">
-                  <p className="text-xs text-[#555F59]">Pending Orders</p>
+                  <p className="text-xs text-[#555F59]">
+                    {isBn ? 'অপেক্ষমাণ অর্ডার' : 'Pending Orders'}
+                  </p>
                   <p className="text-2xl font-extrabold text-[#12372A]">
                     {
                       sellerOrders.filter(
@@ -231,7 +266,9 @@ export function DashboardPage() {
                   </p>
                 </div>
                 <div className="rounded-xl bg-white p-3.5">
-                  <p className="text-xs text-[#555F59]">Completed Sales</p>
+                  <p className="text-xs text-[#555F59]">
+                    {isBn ? 'সম্পন্ন বিক্রয়' : 'Completed Sales'}
+                  </p>
                   <p className="text-2xl font-extrabold text-[#1F6B45]">
                     {formatCurrencyBdt(
                       sellerOrders
@@ -251,28 +288,38 @@ export function DashboardPage() {
               <Link to="/trading" className="card-surface p-5 hover:shadow-md">
                 <Truck className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
                 <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">
-                  Active Raw-Jute Batches
+                  {isBn ? 'সক্রিয় কাঁচা পাটের ব্যাচ' : 'Active Raw-Jute Batches'}
                 </p>
                 <p className="mt-1 text-3xl font-extrabold text-[#12372A]">{batches.length}</p>
-                <p className="mt-1 text-xs text-[#1F6B45]">Browse raw jute →</p>
+                <p className="mt-1 text-xs text-[#1F6B45]">
+                  {isBn ? 'কাঁচা পাট দেখুন →' : 'Browse raw jute →'}
+                </p>
               </Link>
 
               <Link to="/quality/compare" className="card-surface p-5 hover:shadow-md">
                 <Award className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
                 <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">
-                  Batch Comparisons
+                  {t('nav.compare')}
                 </p>
-                <p className="mt-1 text-lg font-bold text-[#12372A]">Compare up to 3 samples</p>
-                <p className="mt-1 text-xs text-[#1F6B45]">Open comparison →</p>
+                <p className="mt-1 text-lg font-bold text-[#12372A]">
+                  {isBn ? '৩টি পর্যন্ত নমুনা তুলনা করুন' : 'Compare up to 3 samples'}
+                </p>
+                <p className="mt-1 text-xs text-[#1F6B45]">
+                  {isBn ? 'তুলনা খুলুন →' : 'Open comparison →'}
+                </p>
               </Link>
 
               <Link to="/requests" className="card-surface p-5 hover:shadow-md">
                 <ClipboardCheck className="h-6 w-6 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">My Offers</p>
+                <p className="mt-3 text-xs font-semibold uppercase text-[#555F59]">
+                  {isBn ? 'আমার প্রস্তাবসমূহ' : 'My Offers'}
+                </p>
                 <p className="mt-1 text-3xl font-extrabold text-[#12372A]">
                   {requests.filter((r) => r.buyerId === user.id).length}
                 </p>
-                <p className="mt-1 text-xs text-[#1F6B45]">View request statuses →</p>
+                <p className="mt-1 text-xs text-[#1F6B45]">
+                  {isBn ? 'অনুরোধের অবস্থা দেখুন →' : 'View request statuses →'}
+                </p>
               </Link>
             </div>
           )}
@@ -292,7 +339,7 @@ export function DashboardPage() {
                   }
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#1F6B45]">
-                  Open review queue <ArrowRight className="h-4 w-4" />
+                  {isBn ? 'পর্যালোচনা তালিকা খুলুন' : 'Open review queue'} <ArrowRight className="h-4 w-4" />
                 </span>
               </Link>
 
@@ -309,7 +356,7 @@ export function DashboardPage() {
                   }
                 </p>
                 <span className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-[#1F6B45]">
-                  View completed reviews <ArrowRight className="h-4 w-4" />
+                  {isBn ? 'সম্পন্ন পর্যালোচনা দেখুন' : 'View completed reviews'} <ArrowRight className="h-4 w-4" />
                 </span>
               </Link>
             </div>
@@ -320,26 +367,32 @@ export function DashboardPage() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <Link to="/admin/users" className="card-surface p-5 hover:shadow-md">
                 <Users className="h-5 w-5 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-2 text-xs text-[#555F59]">Users</p>
+                <p className="mt-2 text-xs text-[#555F59]">{isBn ? 'ব্যবহারকারী' : 'Users'}</p>
                 <p className="text-2xl font-extrabold text-[#12372A]">{adminStats.usersCount}</p>
               </Link>
               <Link to="/admin/sellers" className="card-surface bg-[#F6EBD3]/50 p-5 hover:shadow-md">
                 <Store className="h-5 w-5 text-[#8A5300]" aria-hidden="true" />
-                <p className="mt-2 text-xs text-[#555F59]">Pending Seller Approvals</p>
+                <p className="mt-2 text-xs text-[#555F59]">
+                  {isBn ? 'অপেক্ষমাণ বিক্রেতা অনুমোদন' : 'Pending Seller Approvals'}
+                </p>
                 <p className="text-2xl font-extrabold text-[#12372A]">
                   {adminStats.pendingSellers}
                 </p>
               </Link>
               <Link to="/admin/products" className="card-surface p-5 hover:shadow-md">
                 <Package className="h-5 w-5 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-2 text-xs text-[#555F59]">Marketplace Products</p>
+                <p className="mt-2 text-xs text-[#555F59]">
+                  {isBn ? 'মার্কেটপ্লেস পণ্য' : 'Marketplace Products'}
+                </p>
                 <p className="text-2xl font-extrabold text-[#12372A]">
                   {adminStats.productsCount}
                 </p>
               </Link>
               <Link to="/admin" className="card-surface p-5 hover:shadow-md">
                 <ClipboardCheck className="h-5 w-5 text-[#1F6B45]" aria-hidden="true" />
-                <p className="mt-2 text-xs text-[#555F59]">Samples / Batches</p>
+                <p className="mt-2 text-xs text-[#555F59]">
+                  {isBn ? 'নমুনা / ব্যাচ' : 'Samples / Batches'}
+                </p>
                 <p className="text-2xl font-extrabold text-[#12372A]">
                   {adminStats.samplesCount} / {adminStats.batchesCount}
                 </p>

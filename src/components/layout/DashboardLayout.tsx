@@ -42,7 +42,8 @@ export function DashboardLayout({
   children: React.ReactNode;
 }) {
   const { user, signOut } = useAuth();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -108,11 +109,11 @@ export function DashboardLayout({
   if (user.role === 'farmer' || user.role === 'trader' || user.role === 'admin') {
     navItems.push(
       { to: '/quality', label: t('nav.quality'), icon: Award },
-      { to: '/quality/intelligence', label: 'Quality AI & Heatmap', icon: Sparkles },
-      { to: '/processing', label: 'RettingSense & Costing', icon: Waves },
-      { to: '/sustainability', label: 'Waste & Sustainability', icon: Recycle },
-      { to: '/mill', label: 'Smart Mill Tools', icon: Factory },
-      { to: '/trading/intelligence', label: 'Trading & Export AI', icon: Truck },
+      { to: '/quality/intelligence', label: t('nav.qualityIntel'), icon: Sparkles },
+      { to: '/processing', label: t('nav.processing'), icon: Waves },
+      { to: '/sustainability', label: t('nav.sustainability'), icon: Recycle },
+      { to: '/mill', label: t('nav.mill'), icon: Factory },
+      { to: '/trading/intelligence', label: t('nav.tradingIntel'), icon: Truck },
       { to: '/quality/compare', label: t('nav.compare'), icon: Scale },
       { to: '/requests', label: t('nav.requests'), icon: Truck },
     );
@@ -226,7 +227,7 @@ export function DashboardLayout({
                 </p>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#1F6B45]">
                   <span className="h-1.5 w-1.5 rounded-full bg-[#1F6B45]" />
-                  Online
+                  {isBn ? 'অনলাইন' : 'Online'}
                 </span>
               </div>
             </div>
@@ -236,10 +237,12 @@ export function DashboardLayout({
             <div className="rounded-xl bg-[#E3F1E8]/70 p-3 text-xs text-[#12372A]">
               <div className="flex items-center gap-2 font-extrabold">
                 <Leaf className="h-4 w-4 shrink-0 text-[#1F6B45]" aria-hidden="true" />
-                <span>Greener Tomorrow</span>
+                <span>{isBn ? 'সবুজ আগামী' : 'Greener Tomorrow'}</span>
               </div>
               <p className="mt-0.5 text-[11px] text-[#313A34]">
-                Transparent jute grading & sustainable trade with PatShathi.
+                {isBn
+                  ? 'পাটসাথীর সাথে স্বচ্ছ পাট গ্রেডিং ও টেকসই বাণিজ্য।'
+                  : 'Transparent jute grading & sustainable trade with PatShathi.'}
               </p>
             </div>
           </div>
@@ -254,7 +257,7 @@ export function DashboardLayout({
               className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[#CFC9BA] bg-white px-3.5 text-sm font-semibold text-[#12372A]"
             >
               <Menu className="h-4 w-4" aria-hidden="true" />
-              <span>Dashboard Menu</span>
+              <span>{isBn ? 'ড্যাশবোর্ড মেনু' : 'Dashboard Menu'}</span>
             </button>
           </div>
 

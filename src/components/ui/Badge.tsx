@@ -21,7 +21,8 @@ export function StatusBadge({
   status: string;
   label?: string;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
 
   const configs: Record<
     string,
@@ -61,79 +62,79 @@ export function StatusBadge({
       bg: 'bg-[#F6EBD3] border-[#C8962E]/50',
       text: 'text-[#8A5300]',
       icon: <Clock className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Pending',
+      defaultLabel: isBn ? 'অপেক্ষমাণ' : 'Pending',
     },
     confirmed: {
       bg: 'bg-[#E3F1E8] border-[#1F6B45]/40',
       text: 'text-[#12372A]',
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />,
-      defaultLabel: 'Confirmed',
+      defaultLabel: isBn ? 'নিশ্চিত' : 'Confirmed',
     },
     processing: {
       bg: 'bg-[#F6EBD3] border-[#C8962E]/60',
       text: 'text-[#8A5300]',
       icon: <Package className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Processing',
+      defaultLabel: isBn ? 'প্রস্তুত হচ্ছে' : 'Processing',
     },
     shipped: {
       bg: 'bg-[#E3F1E8] border-[#1F6B45]/50',
       text: 'text-[#12372A]',
       icon: <Truck className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />,
-      defaultLabel: 'Shipped',
+      defaultLabel: isBn ? 'পাঠানো হয়েছে' : 'Shipped',
     },
     delivered: {
       bg: 'bg-[#E3F1E8] border-[#1F6B45]',
       text: 'text-[#12372A]',
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />,
-      defaultLabel: 'Delivered',
+      defaultLabel: isBn ? 'ডেলিভারি সম্পন্ন' : 'Delivered',
     },
     accepted: {
       bg: 'bg-[#E3F1E8] border-[#1F6B45]',
       text: 'text-[#12372A]',
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />,
-      defaultLabel: 'Accepted',
+      defaultLabel: isBn ? 'গৃহীত' : 'Accepted',
     },
     approved: {
       bg: 'bg-[#E3F1E8] border-[#1F6B45]',
       text: 'text-[#12372A]',
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />,
-      defaultLabel: 'Approved',
+      defaultLabel: isBn ? 'অনুমোদিত' : 'Approved',
     },
     active: {
       bg: 'bg-[#E3F1E8] border-[#1F6B45]',
       text: 'text-[#12372A]',
       icon: <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />,
-      defaultLabel: 'Active',
+      defaultLabel: isBn ? 'সচল' : 'Active',
     },
     reserved: {
       bg: 'bg-[#F6EBD3] border-[#C8962E]',
       text: 'text-[#8A5300]',
       icon: <Clock className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Reserved',
+      defaultLabel: isBn ? 'সংরক্ষিত' : 'Reserved',
     },
     countered: {
       bg: 'bg-[#F6EBD3] border-[#C8962E]',
       text: 'text-[#8A5300]',
       icon: <Info className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Countered',
+      defaultLabel: isBn ? 'পাল্টা প্রস্তাব' : 'Countered',
     },
     rejected: {
       bg: 'bg-[#FDECEC] border-[#B3261E]/50',
       text: 'text-[#B3261E]',
       icon: <XCircle className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Rejected',
+      defaultLabel: isBn ? 'প্রত্যাখ্যাত' : 'Rejected',
     },
     cancelled: {
       bg: 'bg-[#FDECEC] border-[#B3261E]/50',
       text: 'text-[#B3261E]',
       icon: <XCircle className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Cancelled',
+      defaultLabel: isBn ? 'বাতিল' : 'Cancelled',
     },
     cancel_requested: {
       bg: 'bg-[#FDECEC] border-[#B3261E]/50',
       text: 'text-[#B3261E]',
       icon: <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />,
-      defaultLabel: 'Cancellation requested',
+      defaultLabel: isBn ? 'বাতিলের অনুরোধ' : 'Cancellation requested',
     },
   };
 

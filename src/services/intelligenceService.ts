@@ -1,6 +1,7 @@
 import type {
   GradeDispute,
   JuteVariety,
+  LanguageCode,
   MarketPriceRecord,
   MillMachine,
   ProductionLossLog,
@@ -177,14 +178,18 @@ function saveIntel(store: IntelligenceStore): void {
 
 export const intelligenceService = {
   // 1. Jute Processing Intelligence
-  predictRetting(input: {
-    variety: JuteVariety;
-    waterType: RettingRecord['waterType'];
-    waterTempC: number;
-    waterPh: number;
-    waterClarity: RettingRecord['waterClarity'];
-    daysElapsed: number;
-  }) {
+  predictRetting(
+    input: {
+      variety: JuteVariety;
+      waterType: RettingRecord['waterType'];
+      waterTempC: number;
+      waterPh: number;
+      waterClarity: RettingRecord['waterClarity'];
+      daysElapsed: number;
+    },
+    lang: LanguageCode = 'en',
+  ) {
+    const isBn = lang === 'bn';
     const baseTargetDays =
       input.waterType === 'ribbon_tank'
         ? 9
@@ -198,19 +203,35 @@ export const intelligenceService = {
     const qualityOutcome =
       input.waterClarity === 'clear' && input.waterPh >= 6.5 && input.waterPh <= 7.6
         ? input.variety === 'Tossa'
-          ? 'Bangla Tossa A / B (Indicative)'
-          : 'Bangla White A / B (Indicative)'
+          ? isBn
+            ? 'বাংলা তোষা এ / বি (সূচক)'
+            : 'Bangla Tossa A / B (Indicative)'
+          : isBn
+            ? 'বাংলা হোয়াইট এ / বি (সূচক)'
+            : 'Bangla White A / B (Indicative)'
         : input.variety === 'Tossa'
-          ? 'Bangla Tossa B / C (Indicative)'
-          : 'Bangla White B / C (Indicative)';
+          ? isBn
+            ? 'বাংলা তোষা বি / সি (সূচক)'
+            : 'Bangla Tossa B / C (Indicative)'
+          : isBn
+            ? 'বাংলা হোয়াইট বি / সি (সূচক)'
+            : 'Bangla White B / C (Indicative)';
 
-    let risk = 'On track — monitor fibre slip daily.';
+    let risk = isBn
+      ? 'সঠিক পথে আছে — প্রতিদিন আঁশ ছাড়ে কি না পরীক্ষা করুন।'
+      : 'On track — monitor fibre slip daily.';
     if (progress > 96) {
-      risk = 'Over-retting risk: extract and wash immediately to preserve tensile strength.';
+      risk = isBn
+        ? 'অতিরিক্ত পচে যাওয়ার ঝুঁকি: আঁশের শক্তি বাঁচাতে দ্রুত পানি থেকে তুলে ধুয়ে নিন।'
+        : 'Over-retting risk: extract and wash immediately to preserve tensile strength.';
     } else if (input.waterClarity === 'muddy') {
-      risk = 'Dark staining risk: avoid mud weights and rinse thoroughly in clean water.';
+      risk = isBn
+        ? 'কালো দাগের ঝুঁকি: কাদার চাপা এড়িয়ে পরিষ্কার পানিতে ভালোভাবে ধুয়ে নিন।'
+        : 'Dark staining risk: avoid mud weights and rinse thoroughly in clean water.';
     } else if (input.waterPh < 6.0 || input.waterPh > 8.0) {
-      risk = 'pH imbalance may slow pectin breakdown or dull natural lustre.';
+      risk = isBn
+        ? 'পিএইচ ভারসাম্যহীনতায় পচন ধীর হতে পারে বা আঁশের উজ্জ্বলতা কমতে পারে।'
+        : 'pH imbalance may slow pectin breakdown or dull natural lustre.';
     }
 
     return {
@@ -221,28 +242,48 @@ export const intelligenceService = {
     };
   },
 
-  assessDrying(input: {
-    tempC: number;
-    humidityPercent: number;
-    hoursDried: number;
-    surface: 'bamboo_rack' | 'bare_ground';
-  }) {
+  assessDrying(
+    input: {
+      tempC: number;
+      humidityPercent: number;
+      hoursDried: number;
+      surface: 'bamboo_rack' | 'bare_ground';
+    },
+    lang: LanguageCode = 'en',
+  ) {
+    const isBn = lang === 'bn';
     const warnings: string[] = [];
     let riskLevel: 'Low' | 'Moderate' | 'High' = 'Low';
     if (input.surface === 'bare_ground') {
-      warnings.push('Ground drying introduces dust and uneven moisture absorption.');
+      warnings.push(
+        isBn
+          ? 'খোলা মাটিতে শুকালে ধুলাবালি লাগে ও আর্দ্রতা অসম থাকে।'
+          : 'Ground drying introduces dust and uneven moisture absorption.',
+      );
       riskLevel = 'Moderate';
     }
     if (input.humidityPercent >= 75) {
-      warnings.push('High ambient humidity slows moisture drop — extend airflow turning.');
+      warnings.push(
+        isBn
+          ? 'বাতাসে বেশি আর্দ্রতার কারণে পানি কমতে সময় লাগবে — মাঝে মাঝে উল্টেপাল্টে দিন।'
+          : 'High ambient humidity slows moisture drop — extend airflow turning.',
+      );
       riskLevel = input.humidityPercent >= 85 ? 'High' : 'Moderate';
     }
     if (input.hoursDried < 16 && input.tempC < 30) {
-      warnings.push('Fibre may remain above safe storage moisture; avoid tight baling yet.');
+      warnings.push(
+        isBn
+          ? 'আঁশে নিরাপদ মাত্রার চেয়ে বেশি আর্দ্রতা থাকতে পারে; এখনই শক্ত করে বেল করবেন না।'
+          : 'Fibre may remain above safe storage moisture; avoid tight baling yet.',
+      );
       if (riskLevel === 'Low') riskLevel = 'Moderate';
     }
     if (warnings.length === 0) {
-      warnings.push('Drying conditions look balanced for golden lustre preservation.');
+      warnings.push(
+        isBn
+          ? 'সোনালী উজ্জ্বলতা ধরে রাখার জন্য শুকানোর পরিবেশ অনুকূল রয়েছে।'
+          : 'Drying conditions look balanced for golden lustre preservation.',
+      );
     }
     return { riskLevel, warnings };
   },
@@ -346,7 +387,8 @@ export const intelligenceService = {
   },
 
   // 2. Advanced Quality Intelligence
-  checkBatchConsistency(samples: QualitySample[]) {
+  checkBatchConsistency(samples: QualitySample[], lang: LanguageCode = 'en') {
+    const isBn = lang === 'bn';
     if (samples.length === 0) return { consistent: true, spreadMoisture: 0, spreadLength: 0, notes: [] as string[] };
     const moistures = samples
       .map((s) => s.measurements[0]?.moisturePercent)
@@ -357,32 +399,75 @@ export const intelligenceService = {
     const spreadMoisture = moistures.length > 1 ? Number((Math.max(...moistures) - Math.min(...moistures)).toFixed(1)) : 0;
     const spreadLength = lengths.length > 1 ? Math.round(Math.max(...lengths) - Math.min(...lengths)) : 0;
     const notes: string[] = [];
-    if (spreadMoisture > 2.5) notes.push(`Moisture varies by ${spreadMoisture}% across compared samples.`);
-    if (spreadLength > 30) notes.push(`Fibre length spreads by ${spreadLength} cm — sort before baling.`);
-    if (notes.length === 0) notes.push('Measurements show uniform batch consistency across selected samples.');
+    if (spreadMoisture > 2.5) {
+      notes.push(
+        isBn
+          ? `তুলনাকৃত নমুনাগুলোতে আর্দ্রতার পার্থক্য ${spreadMoisture}% পাওয়া গেছে।`
+          : `Moisture varies by ${spreadMoisture}% across compared samples.`,
+      );
+    }
+    if (spreadLength > 30) {
+      notes.push(
+        isBn
+          ? `আঁশের দৈর্ঘ্যে ${spreadLength} সেমি ব্যবধান রয়েছে — বেল করার আগে বাছাই করুন।`
+          : `Fibre length spreads by ${spreadLength} cm — sort before baling.`,
+      );
+    }
+    if (notes.length === 0) {
+      notes.push(
+        isBn
+          ? 'নির্বাচিত নমুনাগুলোতে ব্যাচের মান সামঞ্জস্যপূর্ণ রয়েছে।'
+          : 'Measurements show uniform batch consistency across selected samples.',
+      );
+    }
     return { consistent: spreadMoisture <= 2.5 && spreadLength <= 30, spreadMoisture, spreadLength, notes };
   },
 
-  detectAnomalies(sample: QualitySample): string[] {
+  detectAnomalies(sample: QualitySample, lang: LanguageCode = 'en'): string[] {
+    const isBn = lang === 'bn';
     const flags: string[] = [];
     const m = sample.measurements[0];
-    if (!m) return ['No numerical measurements recorded yet to check anomalies.'];
+    if (!m) {
+      return [
+        isBn
+          ? 'অসঙ্গতি যাচাইয়ের জন্য এখনো কোনো সাংখ্যিক পরিমাপ যুক্ত হয়নি।'
+          : 'No numerical measurements recorded yet to check anomalies.',
+      ];
+    }
     if (m.moisturePercent !== undefined && (m.moisturePercent < 7 || m.moisturePercent > 18)) {
-      flags.push(`Unusual moisture reading (${m.moisturePercent}%): verify probe calibration or dry fibre.`);
+      flags.push(
+        isBn
+          ? `অস্বাভাবিক আর্দ্রতা (${m.moisturePercent}%): মিটার পরীক্ষা করুন বা পাট আরও শুকান।`
+          : `Unusual moisture reading (${m.moisturePercent}%): verify probe calibration or dry fibre.`,
+      );
     }
     if (m.strengthGtex !== undefined && (m.strengthGtex < 18 || m.strengthGtex > 45)) {
-      flags.push(`Strength reading (${m.strengthGtex} g/tex) falls outside typical field range.`);
+      flags.push(
+        isBn
+          ? `শক্তির মান (${m.strengthGtex} g/tex) সাধারণ মাঠ পর্যায়ের সীমার বাইরে।`
+          : `Strength reading (${m.strengthGtex} g/tex) falls outside typical field range.`,
+      );
     }
     if (m.lengthCm !== undefined && (m.lengthCm < 120 || m.lengthCm > 340)) {
-      flags.push(`Length (${m.lengthCm} cm) looks unusual — re-check tape alignment.`);
+      flags.push(
+        isBn
+          ? `আঁশের দৈর্ঘ্য (${m.lengthCm} সেমি) অস্বাভাবিক মনে হচ্ছে — পুনরায় মাপুন।`
+          : `Length (${m.lengthCm} cm) looks unusual — re-check tape alignment.`,
+      );
     }
     if (flags.length === 0) {
-      flags.push('No measurement anomalies flagged.');
+      flags.push(isBn ? 'পরিমাপে কোনো অসঙ্গতি পাওয়া যায়নি।' : 'No measurement anomalies flagged.');
     }
     return flags;
   },
 
-  optimizeBlend(batchA: QualitySample, batchB: QualitySample, ratioAPercent: number) {
+  optimizeBlend(
+    batchA: QualitySample,
+    batchB: QualitySample,
+    ratioAPercent: number,
+    lang: LanguageCode = 'en',
+  ) {
+    const isBn = lang === 'bn';
     const wA = ratioAPercent / 100;
     const wB = 1 - wA;
     const mA = batchA.measurements[0];
@@ -398,19 +483,38 @@ export const intelligenceService = {
       blendedLengthCm: length,
       recommendedUse:
         strength >= 30 && fineness <= 2.1
-          ? 'Fine hessian / export yarn spinning (Indicative)'
-          : 'Standard sacking weft & packaging twine (Indicative)',
+          ? isBn
+            ? 'সূক্ষ্ম হেসিয়ান / রপ্তানিযোগ্য সুতা কাটার উপযোগী (সূচক)'
+            : 'Fine hessian / export yarn spinning (Indicative)'
+          : isBn
+            ? 'সাধারণ বস্তা ও প্যাকেজিং টোয়াইন তৈরির উপযোগী (সূচক)'
+            : 'Standard sacking weft & packaging twine (Indicative)',
     };
   },
 
-  predictYarnProperties(input: {
-    strengthGtex: number;
-    finenessTex: number;
-    lengthCm: number;
-    moisturePercent: number;
-  }) {
+  predictYarnProperties(
+    input: {
+      strengthGtex: number;
+      finenessTex: number;
+      lengthCm: number;
+      moisturePercent: number;
+    },
+    lang: LanguageCode = 'en',
+  ) {
+    const isBn = lang === 'bn';
     const yarnTenacityCnTex = Number((input.strengthGtex * 0.56).toFixed(1));
-    const suggestedCountLbs = input.finenessTex <= 2.0 ? '8–10 lb fine yarn' : input.finenessTex <= 2.3 ? '12–16 lb hessian yarn' : '18–24 lb sacking yarn';
+    const suggestedCountLbs =
+      input.finenessTex <= 2.0
+        ? isBn
+          ? '৮–১০ পাউন্ড সূক্ষ্ম সুতা'
+          : '8–10 lb fine yarn'
+        : input.finenessTex <= 2.3
+          ? isBn
+            ? '১২–১৬ পাউন্ড হেসিয়ান সুতা'
+            : '12–16 lb hessian yarn'
+          : isBn
+            ? '১৮–২৪ পাউন্ড স্যাকিং সুতা'
+            : '18–24 lb sacking yarn';
     const cvPercent = Number(Math.max(12, 24 - input.lengthCm / 30 + (input.moisturePercent > 15 ? 2.5 : 0)).toFixed(1));
     return {
       yarnTenacityCnTex,
@@ -525,33 +629,45 @@ export const intelligenceService = {
   },
 
   // 3. Waste & Sustainability
-  classifyAndEstimateWaste(input: {
-    wasteType: WasteRecord['wasteType'];
-    quantityKg: number;
-    moisturePercent: number;
-    waterUsedLiters: number;
-    fibreOutputKg: number;
-    dieselOrPowerKwh: number;
-  }) {
-    const reuseMap: Record<WasteRecord['wasteType'], { reuse: string; rateBdtPerKg: number }> = {
+  classifyAndEstimateWaste(
+    input: {
+      wasteType: WasteRecord['wasteType'];
+      quantityKg: number;
+      moisturePercent: number;
+      waterUsedLiters: number;
+      fibreOutputKg: number;
+      dieselOrPowerKwh: number;
+    },
+    lang: LanguageCode = 'en',
+  ) {
+    const isBn = lang === 'bn';
+    const reuseMap: Record<
+      WasteRecord['wasteType'],
+      { reuse: string; reuseBn: string; rateBdtPerKg: number }
+    > = {
       jute_sticks: {
         reuse: 'Particle board core, activated biochar, eco-briquettes, or rural structural fencing.',
+        reuseBn: 'পার্টিক্যাল বোর্ড, বায়োচার, পরিবেশবান্ধব জ্বালানি ব্রিকেট অথবা গ্রামীণ বেড়া তৈরিতে ব্যবহারযোগ্য।',
         rateBdtPerKg: 13,
       },
       caddies_short_fibre: {
         reuse: 'Non-woven felt sheets, biodegradable sapling pots, and artisan handmade paper.',
+        reuseBn: 'নন-ওভেন ফেল্ট শিট, পচনশীল চারা রোপণের টব এবং হস্তনির্মিত কাগজ তৈরিতে ব্যবহারযোগ্য।',
         rateBdtPerKg: 35,
       },
       root_cuttings: {
         reuse: 'Coarse sacking weft blend, cushion stuffing, or compost mulch after shredding.',
+        reuseBn: 'মোটা বস্তার সুতা মিশ্রণ, কুশন স্টাফিং বা কুচি করে জৈব মাল্চ তৈরিতে ব্যবহারযোগ্য।',
         rateBdtPerKg: 24,
       },
       retting_sludge: {
         reuse: 'Organic soil conditioner and pond-bank compost enrichment after aerobic curing.',
+        reuseBn: 'পচন প্রক্রিয়া শেষে জমির জৈব সার ও মাটির উর্বরতা বৃদ্ধিতে ব্যবহারযোগ্য।',
         rateBdtPerKg: 4,
       },
       mill_dust: {
         reuse: 'Compressed biomass fuel pellets or mushroom substrate mix.',
+        reuseBn: 'কম্প্রেসড বায়োমাস ফুয়েল পেলেট বা মাশরুম চাষের সাবস্ট্রেট তৈরিতে ব্যবহারযোগ্য।',
         rateBdtPerKg: 7,
       },
     };
@@ -562,7 +678,7 @@ export const intelligenceService = {
       (input.dieselOrPowerKwh * 0.65 + (input.waterUsedLiters / 1000) * 0.4).toFixed(1),
     );
     return {
-      recommendedReuse: meta.reuse,
+      recommendedReuse: isBn ? meta.reuseBn : meta.reuse,
       estimatedValueBdt,
       estimatedCo2Kg,
     };
@@ -769,25 +885,43 @@ export const intelligenceService = {
   analyzeMillFit(
     batches: RawJuteBatch[],
     spec: { variety: JuteVariety | 'All'; minQuantity: number; maxPriceBdt: number; requireConfirmed: boolean },
+    lang: LanguageCode = 'en',
   ) {
+    const isBn = lang === 'bn';
     return batches.map((b) => {
       const reasons: string[] = [];
       let score = 100;
       if (spec.variety !== 'All' && b.variety !== spec.variety) {
         score -= 40;
-        reasons.push(`Variety is ${b.variety}, spec requested ${spec.variety}.`);
+        reasons.push(
+          isBn
+            ? `ব্যাচের জাত ${b.variety}, চাহিদা অনুযায়ী প্রয়োজন ${spec.variety}।`
+            : `Variety is ${b.variety}, spec requested ${spec.variety}.`,
+        );
       }
       if (b.quantity < spec.minQuantity) {
         score -= 25;
-        reasons.push(`Batch size (${b.quantity} ${b.unit}) is below target ${spec.minQuantity}.`);
+        reasons.push(
+          isBn
+            ? `ব্যাচের পরিমাণ (${b.quantity} ${b.unit}) ন্যূনতম চাহিদা ${spec.minQuantity} এর চেয়ে কম।`
+            : `Batch size (${b.quantity} ${b.unit}) is below target ${spec.minQuantity}.`,
+        );
       }
       if (b.expectedPriceBdt > spec.maxPriceBdt) {
         score -= 20;
-        reasons.push(`Expected price (${b.expectedPriceBdt}) exceeds budget (${spec.maxPriceBdt}).`);
+        reasons.push(
+          isBn
+            ? `প্রত্যাশিত দর (${b.expectedPriceBdt}) নির্ধারিত বাজেট (${spec.maxPriceBdt}) এর চেয়ে বেশি।`
+            : `Expected price (${b.expectedPriceBdt}) exceeds budget (${spec.maxPriceBdt}).`,
+        );
       }
       if (spec.requireConfirmed && b.gradeSource !== 'Expert confirmed') {
         score -= 25;
-        reasons.push('Passport is not yet Expert confirmed.');
+        reasons.push(
+          isBn
+            ? 'মান পাসপোর্ট এখনো বিশেষজ্ঞ দ্বারা নিশ্চিত করা হয়নি।'
+            : 'Passport is not yet Expert confirmed.',
+        );
       }
       return { batch: b, fitScore: Math.max(0, score), reasons };
     });

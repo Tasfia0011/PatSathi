@@ -1,3 +1,5 @@
+import type { LanguageCode } from '../types';
+
 export type YoloDefectClass =
   | 'root_bark'
   | 'dark_retting_stain'
@@ -31,37 +33,54 @@ export interface YoloSegmentationResult {
 
 const DEFECT_META: Record<
   YoloDefectClass,
-  { label: string; color: string; severity: 'High' | 'Medium' | 'Low'; recommendation: string }
+  {
+    label: string;
+    labelBn: string;
+    color: string;
+    severity: 'High' | 'Medium' | 'Low';
+    recommendation: string;
+    recommendationBn: string;
+  }
 > = {
   root_bark: {
     label: 'Root Bark / Hard Butt',
+    labelBn: 'গোড়ার শক্ত ছাল / রুট বার্ক',
     color: '#B3261E',
     severity: 'High',
     recommendation: 'Trim stiff root bark ends and re-soak lower stems in clean water.',
+    recommendationBn: 'গোড়ার শক্ত ছাল কেটে বাদ দিন এবং নিচের অংশ পরিষ্কার পানিতে পুনরায় ধুয়ে নিন।',
   },
   dark_retting_stain: {
     label: 'Dark Retting Stain (Shyamla)',
+    labelBn: 'পচানোর কালো দাগ (শ্যামলা)',
     color: '#8A5300',
     severity: 'Medium',
     recommendation: 'Avoid mud weights during retting; rinse bundles in slow-moving clear water.',
+    recommendationBn: 'জাগ দেওয়ার সময় কাদা ব্যবহার এড়িয়ে চলুন; ধীর প্রবাহের পরিষ্কার পানিতে আঁটি ধুয়ে নিন।',
   },
   tangled_knot_fibre: {
     label: 'Tangled / Knot Fibre',
+    labelBn: 'জট পাকানো / গিঁট আঁশ',
     color: '#D97706',
     severity: 'Medium',
     recommendation: 'Comb and straighten wet ribbons gently before hanging on bamboo racks.',
+    recommendationBn: 'বাঁশের মাচায় ঝোলানোর আগে ভেজা আঁশ আলতো করে আঁচড়ে সোজা করুন।',
   },
   moisture_discoloration: {
     label: 'Moisture / Fungal Patch',
+    labelBn: 'আর্দ্রতা / ছত্রাকের দাগ',
     color: '#7C3AED',
     severity: 'High',
     recommendation: 'Sun-dry immediately on raised racks until moisture drops below 14%.',
+    recommendationBn: 'আর্দ্রতা ১৪% এর নিচে না নামা পর্যন্ত উঁচু বাঁশের মাচায় দ্রুত রোদে শুকান।',
   },
   dust_impurity: {
     label: 'Dust & Bark Specks',
+    labelBn: 'ধুলা ও ছালের কণা',
     color: '#0F766E',
     severity: 'Low',
     recommendation: 'Shake dry strands over clean tarpaulin and avoid bare-ground drying.',
+    recommendationBn: 'পরিষ্কার ত্রিপলের ওপর শুকনো আঁশ ঝেড়ে নিন এবং খোলা মাটিতে শুকানো এড়িয়ে চলুন।',
   },
 };
 
@@ -354,15 +373,34 @@ function buildFallbackSegmentation(): YoloSegmentationResult {
   };
 }
 
+function localizeDetections(
+  detections: YoloDefectDetection[],
+  language: LanguageCode,
+): YoloDefectDetection[] {
+  if (language !== 'bn') return detections;
+  return detections.map((det) => {
+    const meta = DEFECT_META[det.className];
+    if (!meta) return det;
+    return {
+      ...det,
+      label: meta.labelBn,
+      recommendation: meta.recommendationBn,
+    };
+  });
+}
+
 export const yoloSegmentationService = {
-  async detectDefects(imageUrl: string): Promise<YoloSegmentationResult> {
+  async detectDefects(
+    imageUrl: string,
+    language: LanguageCode = 'en',
+  ): Promise<YoloSegmentationResult> {
     if (YOLO26_API_URL) {
       try {
         const started = performance.now();
         const res = await fetch(YOLO26_API_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: 'YOLO26s-seg', imageUrl, imgsz: 640 }),
+          body: JSON.stringify({ model: 'YOLO26s-seg', imageUrl, imgsz: 640, language }),
         });
         if (res.ok) {
           const remote = (await res.json()) as Partial<YoloSegmentationResult>;
@@ -375,7 +413,7 @@ export const yoloSegmentationService = {
               inferenceMs: Math.round(performance.now() - started),
               overallDefectAreaPercent: Number(remote.overallDefectAreaPercent ?? 0),
               fibreHealthScore: Number(remote.fibreHealthScore ?? 85),
-              detections: remote.detections,
+              detections: localizeDetections(remote.detections, language),
             };
           }
         }
@@ -386,8 +424,15 @@ export const yoloSegmentationService = {
 
     const pixelResult = await analyzeImagePixels(imageUrl);
     if (pixelResult && pixelResult.detections.length > 0) {
-      return pixelResult;
+      return {
+        ...pixelResult,
+        detections: localizeDetections(pixelResult.detections, language),
+      };
     }
-    return buildFallbackSegmentation();
+    const fb = buildFallbackSegmentation();
+    return {
+      ...fb,
+      detections: localizeDetections(fb.detections, language),
+    };
   },
 };

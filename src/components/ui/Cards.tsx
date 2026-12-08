@@ -124,7 +124,9 @@ export function BatchCard({ batch }: { batch: RawJuteBatch }) {
       </div>
 
       <div className="flex items-center justify-between border-t border-[#F0ECE1] pt-2.5">
-        <span className="text-xs text-[#555F59]">Expected price</span>
+        <span className="text-xs text-[#555F59]">
+          {lang === 'bn' ? 'প্রত্যাশিত দর' : 'Expected price'}
+        </span>
         <span className="text-base font-bold text-[#1F6B45]">
           {formatCurrencyBdt(batch.expectedPriceBdt, lang)} / {batch.unit}
         </span>

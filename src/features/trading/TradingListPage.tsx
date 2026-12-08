@@ -19,6 +19,7 @@ export function TradingListPage() {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
   const lang = i18n.language === 'bn' ? 'bn' : 'en';
+  const isBn = lang === 'bn';
 
   const [district, setDistrict] = useState('All');
   const [variety, setVariety] = useState<JuteVariety | 'All'>('All');
@@ -70,7 +71,7 @@ export function TradingListPage() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
-      {/* Top Soft-Sage Banner (Image 5 inspiration) */}
+      {/* Top Soft-Sage Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-[#1F6B45]/20 bg-gradient-to-r from-[#E3F1E8] via-[#EDF6EF] to-[#F6EBD3]/75 p-6 shadow-xs">
         <img
           src="/images/jute/jute-fibre.jpg"
@@ -91,15 +92,15 @@ export function TradingListPage() {
               <div className="mt-2.5 flex flex-wrap gap-3 text-xs font-bold text-[#12372A]">
                 <span className="inline-flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" />
-                  Passport-Linked Batches
+                  {isBn ? 'পাসপোর্টযুক্ত ব্যাচ' : 'Passport-Linked Batches'}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" />
-                  Direct Farmer-to-Mill Offers
+                  {isBn ? 'সরাসরি চাষি-থেকে-মিল প্রস্তাব' : 'Direct Farmer-to-Mill Offers'}
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#1F6B45]" />
-                  Protected Phone Reveal
+                  {isBn ? 'সুরক্ষিত ফোন নম্বর উন্মুক্তকরণ' : 'Protected Phone Reveal'}
                 </span>
               </div>
             </div>
@@ -107,7 +108,9 @@ export function TradingListPage() {
 
           <div className="flex flex-wrap gap-2">
             <Link to="/trading/intelligence">
-              <Button variant="secondary">Smart Buyer & Export Tools</Button>
+              <Button variant="secondary">
+                {isBn ? 'স্মার্ট ক্রেতা ও রপ্তানি টুলস' : 'Smart Buyer & Export Tools'}
+              </Button>
             </Link>
             {user?.role === 'farmer' && (
               <Link to="/trading/new">
@@ -121,40 +124,60 @@ export function TradingListPage() {
         </div>
       </div>
 
-      {/* Market Overview + Price Trend Sparkline (Image 5) */}
+      {/* Market Overview + Price Trend Sparkline */}
       <div className="grid gap-5 lg:grid-cols-12">
         <div className="card-surface grid items-center gap-4 p-5 sm:grid-cols-3 lg:col-span-8">
           <div>
             <div className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
-              <span className="text-xs font-bold text-[#555F59]">Avg Regional Price</span>
+              <span className="text-xs font-bold text-[#555F59]">
+                {isBn ? 'গড় আঞ্চলিক দর' : 'Avg Regional Price'}
+              </span>
             </div>
             <p className="mt-1 text-2xl font-extrabold text-[#12372A]">
               {formatCurrencyBdt(avgPrice, lang)}{' '}
-              <span className="text-xs font-semibold text-[#555F59]">/ maund</span>
+              <span className="text-xs font-semibold text-[#555F59]">
+                {isBn ? '/ মণ' : '/ maund'}
+              </span>
             </p>
             <DataLabel type="Indicative" />
           </div>
           <div>
-            <span className="text-xs font-bold text-[#555F59]">Market Range (BDT / Maund)</span>
+            <span className="text-xs font-bold text-[#555F59]">
+              {isBn ? 'বাজার সীমা (টাকা / মণ)' : 'Market Range (BDT / Maund)'}
+            </span>
             <p className="mt-1 text-lg font-extrabold text-[#1F6B45]">
               {formatCurrencyBdt(minPrice, lang)} – {formatCurrencyBdt(maxPrice, lang)}
             </p>
-            <p className="text-xs text-[#555F59]">Across {marketPrices.length || 4} district logs</p>
+            <p className="text-xs text-[#555F59]">
+              {isBn
+                ? `${marketPrices.length || 4}টি জেলার তথ্যের ভিত্তিতে`
+                : `Across ${marketPrices.length || 4} district logs`}
+            </p>
           </div>
           <div>
-            <span className="text-xs font-bold text-[#555F59]">Active Listed Volume</span>
+            <span className="text-xs font-bold text-[#555F59]">
+              {isBn ? 'সক্রিয় তালিকাভুক্ত পরিমাণ' : 'Active Listed Volume'}
+            </span>
             <p className="mt-1 text-lg font-extrabold text-[#12372A]">
-              {batches.length} batches ({totalVolume} units)
+              {isBn
+                ? `${batches.length}টি ব্যাচ (${totalVolume} একক)`
+                : `${batches.length} batches (${totalVolume} units)`}
             </p>
-            <p className="text-xs text-[#555F59]">Ready for direct negotiation</p>
+            <p className="text-xs text-[#555F59]">
+              {isBn ? 'সরাসরি দরদামের জন্য প্রস্তুত' : 'Ready for direct negotiation'}
+            </p>
           </div>
         </div>
 
         <div className="card-surface flex items-center justify-between gap-3 p-4 lg:col-span-4">
           <div className="min-w-0 flex-1">
-            <p className="text-xs font-extrabold text-[#12372A]">District Price Pulse</p>
-            <p className="text-[11px] text-[#555F59]">BDT per Maund (40 kg)</p>
+            <p className="text-xs font-extrabold text-[#12372A]">
+              {isBn ? 'জেলাভিত্তিক দরের ধারা' : 'District Price Pulse'}
+            </p>
+            <p className="text-[11px] text-[#555F59]">
+              {isBn ? 'প্রতি মণ (৪০ কেজি) টাকা' : 'BDT per Maund (40 kg)'}
+            </p>
             <div className="mt-1 h-16 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={trendData}>
@@ -173,7 +196,9 @@ export function TradingListPage() {
           </div>
           <div className="hidden rounded-xl bg-[#E3F1E8] p-3 text-center sm:block">
             <ShieldCheck className="mx-auto h-5 w-5 text-[#1F6B45]" aria-hidden="true" />
-            <p className="mt-1 text-[10px] font-bold text-[#12372A]">Verified Flow</p>
+            <p className="mt-1 text-[10px] font-bold text-[#12372A]">
+              {isBn ? 'যাচাইকৃত প্রবাহ' : 'Verified Flow'}
+            </p>
           </div>
         </div>
       </div>
@@ -204,7 +229,7 @@ export function TradingListPage() {
         </Select>
 
         <Select
-          label="Grade"
+          label={isBn ? 'গ্রেড' : 'Grade'}
           value={grade}
           onChange={(e) => setGrade(e.target.value)}
         >
@@ -217,14 +242,14 @@ export function TradingListPage() {
         </Select>
 
         <Select
-          label="Grade source"
+          label={isBn ? 'গ্রেডের উৎস' : 'Grade source'}
           value={gradeSource}
           onChange={(e) => setGradeSource(e.target.value)}
         >
           <option value="All">{t('common.all')}</option>
-          <option value="Expert confirmed">Expert confirmed</option>
-          <option value="Simulated">Simulated</option>
-          <option value="Unavailable">Unavailable</option>
+          <option value="Expert confirmed">{t('common.expertConfirmed')}</option>
+          <option value="Simulated">{t('common.simulated')}</option>
+          <option value="Unavailable">{isBn ? 'উপলব্ধ নয়' : 'Unavailable'}</option>
         </Select>
       </div>
 
@@ -234,7 +259,13 @@ export function TradingListPage() {
       ) : isError ? (
         <ErrorState onRetry={() => void refetch()} />
       ) : batches.length === 0 ? (
-        <EmptyState title="No raw-jute batches match your filters" />
+        <EmptyState
+          title={
+            isBn
+              ? 'আপনার ফিল্টার অনুযায়ী কোনো কাঁচা পাটের ব্যাচ পাওয়া যায়নি'
+              : 'No raw-jute batches match your filters'
+          }
+        />
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {batches.map((b) => (
@@ -243,26 +274,34 @@ export function TradingListPage() {
         </div>
       )}
 
-      {/* Trading Tips & Trust Strip (Image 5 bottom) */}
+      {/* Trading Tips & Trust Strip */}
       <div className="grid gap-4 md:grid-cols-2">
         <div className="card-surface flex items-start gap-3 bg-[#FBF9F4] p-4 text-xs">
           <Lightbulb className="mt-0.5 h-5 w-5 shrink-0 text-[#8A5300]" aria-hidden="true" />
           <div>
-            <p className="font-extrabold text-[#12372A]">Trading Tips for Buyers & Mills</p>
+            <p className="font-extrabold text-[#12372A]">
+              {isBn ? 'ক্রেতা ও মিলের জন্য বাণিজ্য পরামর্শ' : 'Trading Tips for Buyers & Mills'}
+            </p>
             <p className="mt-1 text-[#4A534D]">
-              Check linked Quality Passports, compare district maund rates in Market Insights, and verify moisture (≤14%) before confirming bulk transport.
+              {isBn
+                ? 'সংযুক্ত মান পাসপোর্ট পরীক্ষা করুন, বাজার তথ্যে জেলাভিত্তিক মণপ্রতি দর তুলনা করুন এবং বাল্ক পরিবহনের আগে আর্দ্রতা (≤১৪%) নিশ্চিত করুন।'
+                : 'Check linked Quality Passports, compare district maund rates in Market Insights, and verify moisture (≤14%) before confirming bulk transport.'}
             </p>
           </div>
         </div>
         <div className="card-surface flex items-center justify-between gap-3 bg-[#12372A] p-4 text-xs text-white">
           <div>
-            <p className="font-extrabold text-[#CDE649]">Trade Smart. Grow Better.</p>
+            <p className="font-extrabold text-[#CDE649]">
+              {isBn ? 'বুদ্ধিমত্তার সাথে বাণিজ্য করুন, ভালো ফলন গড়ুন।' : 'Trade Smart. Grow Better.'}
+            </p>
             <p className="mt-0.5 text-[#E3F1E8]/90">
-              Need help comparing grades or retting standards? Ask PatShathi Guides & Gemini Helper.
+              {isBn
+                ? 'গ্রেড তুলনা বা জাগ দেওয়ার মানদণ্ড বুঝতে সাহায্য দরকার? পাটসাথী নির্দেশিকা ও জেমিনি সহায়কের সাহায্য নিন।'
+                : 'Need help comparing grades or retting standards? Ask PatShathi Guides & Gemini Helper.'}
             </p>
           </div>
           <Link to="/guides" className="shrink-0">
-            <Button variant="lime">Open Guides</Button>
+            <Button variant="lime">{isBn ? 'নির্দেশিকা খুলুন' : 'Open Guides'}</Button>
           </Link>
         </div>
       </div>

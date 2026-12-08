@@ -5,7 +5,8 @@ import { Button } from '../../components/ui/Button';
 import { GeminiHelpChat } from '../../components/assistant/GeminiHelpChat';
 
 export function AssistantPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
 
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
@@ -17,7 +18,7 @@ export function AssistantPage() {
         <Link to="/guides">
           <Button variant="secondary">
             <BookOpen className="h-4 w-4" />
-            {t('nav.guides')} & Ask for a Guide
+            {isBn ? `${t('nav.guides')} ও নির্দেশিকা অনুরোধ` : `${t('nav.guides')} & Ask for a Guide`}
           </Button>
         </Link>
       </div>

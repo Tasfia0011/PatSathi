@@ -34,6 +34,7 @@ export function QualityReportPage() {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const lang = i18n.language === 'bn' ? 'bn' : 'en';
+  const isBn = lang === 'bn';
 
   const [runningAi, setRunningAi] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -56,7 +57,11 @@ export function QualityReportPage() {
     try {
       await sampleService.submit(sample.id, user);
       await queryClient.invalidateQueries({ queryKey: ['sample', id, user.id] });
-      showToast('Sample and AI observations sent for professional grading');
+      showToast(
+        isBn
+          ? 'নমুনা ও এআই পর্যবেক্ষণ পেশাদার গ্রেডিংয়ের জন্য পাঠানো হয়েছে'
+          : 'Sample and AI observations sent for professional grading',
+      );
     } finally {
       setSubmitting(false);
     }
@@ -71,17 +76,20 @@ export function QualityReportPage() {
         district: sample.district,
         harvestDate: sample.harvestDate,
         harvestNotes: sample.harvestNotes,
+        language: lang,
         images: sample.images,
         measurements: sample.measurements,
       });
       await sampleService.saveAiAssessment(sample.id, report, user);
       await queryClient.invalidateQueries({ queryKey: ['sample', id, user.id] });
-      showToast('AI preliminary report updated');
+      showToast(isBn ? 'এআই প্রাথমিক প্রতিবেদন হালনাগাদ হয়েছে' : 'AI preliminary report updated');
     } catch (err) {
       showToast(
         err instanceof Error
           ? err.message
-          : 'Please upload a photo and complete mandatory fields before generating a report.',
+          : isBn
+            ? 'প্রতিবেদন তৈরির আগে অনুগ্রহ করে একটি ছবি ও আবশ্যিক তথ্য দিন।'
+            : 'Please upload a photo and complete mandatory fields before generating a report.',
         'error',
       );
     } finally {
@@ -98,7 +106,11 @@ export function QualityReportPage() {
       await queryClient.invalidateQueries({ queryKey: ['sample', id, user.id] });
       setReassessOpen(false);
       setReassessReason('');
-      showToast('Reassessment request sent to professional graders');
+      showToast(
+        isBn
+          ? 'পুনর্মূল্যায়নের অনুরোধ পেশাদার গ্রেডারদের কাছে পাঠানো হয়েছে'
+          : 'Reassessment request sent to professional graders',
+      );
     } finally {
       setRequestingReassess(false);
     }
@@ -114,16 +126,23 @@ export function QualityReportPage() {
         error instanceof Error && error.message === 'FORBIDDEN' ? (
           <div className="card-surface flex flex-col items-center p-8 text-center">
             <ShieldAlert className="h-10 w-10 text-[#B3261E]" aria-hidden="true" />
-            <h2 className="mt-3 text-xl font-bold text-[#12372A]">Authorization required</h2>
+            <h2 className="mt-3 text-xl font-bold text-[#12372A]">
+              {isBn ? 'অনুমতি প্রয়োজন' : 'Authorization required'}
+            </h2>
             <p className="mt-1 text-sm text-[#4A534D]">
-              You are signed in as {user.name}, who does not have permission to view this private passport.
+              {isBn
+                ? `আপনি ${user.name} হিসেবে লগইন আছেন, যিনি এই ব্যক্তিগত পাসপোর্ট দেখার অনুমতিপ্রাপ্ত নন।`
+                : `You are signed in as ${user.name}, who does not have permission to view this private passport.`}
             </p>
           </div>
         ) : (
           <ErrorState onRetry={() => void refetch()} />
         )
       ) : !sample ? (
-        <ErrorState title="Sample not found" message="No quality sample matches this ID." />
+        <ErrorState
+          title={isBn ? 'নমুনা পাওয়া যায়নি' : 'Sample not found'}
+          message={isBn ? 'এই আইডির সাথে কোনো মানের নমুনা মেলেনি।' : 'No quality sample matches this ID.'}
+        />
       ) : (
         <div className="space-y-6">
           {/* Action bar */}
@@ -132,7 +151,7 @@ export function QualityReportPage() {
               {sample.status === 'draft' && sample.ownerId === user.id && (
                 <Button loading={submitting} onClick={() => void handleSubmitDraft()}>
                   <Send className="h-4 w-4" />
-                  Request professional verification
+                  {isBn ? 'পেশাদার যাচাইয়ের অনুরোধ করুন' : 'Request professional verification'}
                 </Button>
               )}
               {sample.ownerId === user.id && (
@@ -145,13 +164,15 @@ export function QualityReportPage() {
               )}
               {(user.role === 'grader' || user.role === 'admin') && (
                 <Link to={`/expert/${sample.id}`}>
-                  <Button variant="secondary">Open Professional Grading Review</Button>
+                  <Button variant="secondary">
+                    {isBn ? 'পেশাদার গ্রেডিং পর্যালোচনা খুলুন' : 'Open Professional Grading Review'}
+                  </Button>
                 </Link>
               )}
               {sample.expertReview && sample.ownerId === user.id && (
                 <Button variant="ghost" onClick={() => setReassessOpen(true)}>
                   <RefreshCw className="h-4 w-4" />
-                  Request reassessment
+                  {isBn ? 'পুনর্মূল্যায়ন অনুরোধ' : 'Request reassessment'}
                 </Button>
               )}
             </div>
@@ -174,7 +195,7 @@ export function QualityReportPage() {
             </div>
           )}
 
-          {/* Batch Overview + Quality Score Ring + QR Share (Image 6 inspiration) */}
+          {/* Batch Overview + Quality Score Ring + QR Share */}
           <div className="grid gap-6 lg:grid-cols-12 print-break-avoid">
             {/* Batch Overview */}
             <div className="card-surface flex flex-col justify-between gap-4 p-6 lg:col-span-5">
@@ -193,20 +214,21 @@ export function QualityReportPage() {
                   />
                   <div className="space-y-1.5 text-xs">
                     <h2 className="text-lg font-extrabold text-[#12372A]">
-                      {sample.variety} Jute — {sample.district}
+                      {sample.variety} {isBn ? 'পাট' : 'Jute'} — {sample.district}
                     </h2>
                     <p className="text-[#434A45]">
-                      Farmer: <strong>{sample.ownerName}</strong>
+                      {isBn ? 'চাষি:' : 'Farmer:'} <strong>{sample.ownerName}</strong>
                     </p>
                     <p className="text-[#434A45]">
-                      Harvest Date: <strong>{formatDate(sample.harvestDate, lang)}</strong>
+                      {isBn ? 'ফসল কাটার তারিখ:' : 'Harvest Date:'}{' '}
+                      <strong>{formatDate(sample.harvestDate, lang)}</strong>
                     </p>
                     <p className="text-[#434A45]">
-                      Grade:{' '}
+                      {isBn ? 'গ্রেড:' : 'Grade:'}{' '}
                       <strong className="text-[#1F6B45]">
                         {sample.expertReview?.confirmedGrade ??
                           sample.predictedGrade ??
-                          'Awaiting Review'}
+                          (isBn ? 'পর্যালোচনার অপেক্ষায়' : 'Awaiting Review')}
                       </strong>
                     </p>
                   </div>
@@ -225,7 +247,9 @@ export function QualityReportPage() {
             {/* Quality Score Ring */}
             <div className="card-surface flex flex-col justify-between p-6 lg:col-span-4">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-base font-extrabold text-[#12372A]">Quality Score</h3>
+                <h3 className="text-base font-extrabold text-[#12372A]">
+                  {isBn ? 'মান স্কোর' : 'Quality Score'}
+                </h3>
                 <DataLabel
                   type={sample.expertReview ? 'Expert confirmed' : 'Indicative'}
                 />
@@ -240,29 +264,41 @@ export function QualityReportPage() {
                   }
                   size={108}
                   strokeWidth={10}
-                  sublabel={sample.expertReview ? 'Verified' : 'Screening'}
+                  sublabel={
+                    sample.expertReview
+                      ? isBn
+                        ? 'যাচাইকৃত'
+                        : 'Verified'
+                      : isBn
+                        ? 'স্ক্রিনিং'
+                        : 'Screening'
+                  }
                 />
                 <ul className="space-y-1.5 text-xs text-[#313A34]">
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F6B45]" />
                     <span>
-                      {sample.aiVisualObservations?.colourConsistency ?? 'Natural golden tone'}
+                      {sample.aiVisualObservations?.colourConsistency ??
+                        (isBn ? 'স্বাভাবিক সোনালী আভা' : 'Natural golden tone')}
                     </span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F6B45]" />
                     <span>
-                      {sample.aiVisualObservations?.fibreUniformity ?? 'Uniform fibre strands'}
+                      {sample.aiVisualObservations?.fibreUniformity ??
+                        (isBn ? 'সুষম আঁশের তন্তু' : 'Uniform fibre strands')}
                     </span>
                   </li>
                   <li className="flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#1F6B45]" />
                     <span>
-                      Moisture:{' '}
+                      {isBn ? 'আর্দ্রতা:' : 'Moisture:'}{' '}
                       <strong>
                         {sample.measurements[0]?.moisturePercent !== undefined
                           ? `${sample.measurements[0].moisturePercent}%`
-                          : 'Not measured'}
+                          : isBn
+                            ? 'পরিমাপ করা হয়নি'
+                            : 'Not measured'}
                       </strong>
                     </span>
                   </li>
@@ -273,16 +309,22 @@ export function QualityReportPage() {
                 to="/quality/intelligence"
                 className="inline-flex items-center justify-center rounded-xl border border-[#1F6B45]/30 bg-[#E3F1E8]/55 px-3 py-2 text-xs font-bold text-[#12372A] hover:bg-[#E3F1E8]"
               >
-                View YOLO26s-seg Defect Heatmap →
+                {isBn
+                  ? 'YOLO26s-seg ত্রুটি হিটম্যাপ দেখুন →'
+                  : 'View YOLO26s-seg Defect Heatmap →'}
               </Link>
             </div>
 
             {/* Share & Track QR */}
             <div className="card-surface flex flex-col items-center justify-between bg-[#FBF9F4] p-5 text-center lg:col-span-3">
               <div className="w-full text-left">
-                <h3 className="text-sm font-extrabold text-[#12372A]">Share & Track</h3>
+                <h3 className="text-sm font-extrabold text-[#12372A]">
+                  {isBn ? 'শেয়ার ও ট্র্যাক করুন' : 'Share & Track'}
+                </h3>
                 <p className="mt-0.5 text-[11px] text-[#555F59]">
-                  Scan QR to verify this Jute Quality Passport.
+                  {isBn
+                    ? 'এই পাটের মান পাসপোর্ট যাচাই করতে কিউআর স্ক্যান করুন।'
+                    : 'Scan QR to verify this Jute Quality Passport.'}
                 </p>
               </div>
               <div className="my-2 rounded-xl border border-[#E5E0D5] bg-white p-2.5">
@@ -292,7 +334,7 @@ export function QualityReportPage() {
             </div>
           </div>
 
-          {/* 4 Mini Circular Quality Metrics Strip (Image 6) */}
+          {/* 4 Mini Circular Quality Metrics Strip */}
           <div className="card-surface grid grid-cols-2 gap-4 p-5 sm:grid-cols-4 print-break-avoid">
             <div className="flex flex-col items-center">
               <CircularRing
@@ -303,7 +345,7 @@ export function QualityReportPage() {
                 }
                 size={76}
                 strokeWidth={7}
-                label="Fibre Strength"
+                label={isBn ? 'আঁশের শক্তি' : 'Fibre Strength'}
               />
             </div>
             <div className="flex flex-col items-center">
@@ -311,7 +353,7 @@ export function QualityReportPage() {
                 value={sample.expertReview ? 95 : 84}
                 size={76}
                 strokeWidth={7}
-                label="Colour Uniformity"
+                label={isBn ? 'রঙের সামঞ্জস্য' : 'Colour Uniformity'}
               />
             </div>
             <div className="flex flex-col items-center">
@@ -325,7 +367,7 @@ export function QualityReportPage() {
                 }
                 size={76}
                 strokeWidth={7}
-                label="Cleanliness"
+                label={isBn ? 'পরিচ্ছন্নতা' : 'Cleanliness'}
               />
             </div>
             <div className="flex flex-col items-center">
@@ -339,7 +381,7 @@ export function QualityReportPage() {
                 }
                 size={76}
                 strokeWidth={7}
-                label="Moisture Balance"
+                label={isBn ? 'আর্দ্রতার ভারসাম্য' : 'Moisture Balance'}
               />
             </div>
           </div>
@@ -365,10 +407,12 @@ export function QualityReportPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E5E0D5] pb-3">
               <div>
                 <h3 className="text-lg font-extrabold text-[#12372A]">
-                  Professional Grader Final Report
+                  {isBn ? 'পেশাদার গ্রেডারের চূড়ান্ত প্রতিবেদন' : 'Professional Grader Final Report'}
                 </h3>
                 <p className="text-xs text-[#555F59]">
-                  Verified physical review of images, measurements, and AI preliminary observations.
+                  {isBn
+                    ? 'ছবি, পরিমাপ ও এআই প্রাথমিক পর্যবেক্ষণের যাচাইকৃত সরেজমিন মূল্যায়ন।'
+                    : 'Verified physical review of images, measurements, and AI preliminary observations.'}
                 </p>
               </div>
               {sample.expertReview && <DataLabel type="Expert confirmed" size="lg" />}
@@ -377,29 +421,42 @@ export function QualityReportPage() {
             {!sample.expertReview ? (
               <div className="rounded-xl bg-[#FBF9F4] p-4 text-sm text-[#555F59]">
                 {sample.status === 'draft'
-                  ? 'Submit this sample and its AI observations to request professional grading.'
+                  ? isBn
+                    ? 'পেশাদার গ্রেডিংয়ের অনুরোধ করতে এই নমুনা ও এআই পর্যবেক্ষণ জমা দিন।'
+                    : 'Submit this sample and its AI observations to request professional grading.'
                   : sample.status === 'needs_better_sample'
-                    ? 'The professional grader requested a clearer sample or additional physical readings before confirming a standard grade.'
-                    : 'Your sample and AI preliminary report are currently in the expert grader queue.'}
+                    ? isBn
+                      ? 'প্রত্যয়িত গ্রেড নিশ্চিত করার আগে পেশাদার গ্রেডার আরও স্পষ্ট ছবি বা অতিরিক্ত পরিমাপ চেয়েছেন।'
+                      : 'The professional grader requested a clearer sample or additional physical readings before confirming a standard grade.'
+                    : isBn
+                      ? 'আপনার নমুনা ও এআই প্রাথমিক প্রতিবেদনটি বর্তমানে বিশেষজ্ঞ গ্রেডার তালিকায় রয়েছে।'
+                      : 'Your sample and AI preliminary report are currently in the expert grader queue.'}
               </div>
             ) : (
               <div className="space-y-4">
                 <div className="grid gap-3 rounded-xl bg-[#E3F1E8]/45 p-4 sm:grid-cols-3">
                   <div>
-                    <p className="text-xs text-[#555F59]">Grader Name & Credentials</p>
+                    <p className="text-xs text-[#555F59]">
+                      {isBn ? 'গ্রেডারের নাম ও পরিচিতি' : 'Grader Name & Credentials'}
+                    </p>
                     <p className="font-bold text-[#12372A]">{sample.expertReview.graderName}</p>
                     <p className="text-xs text-[#1F6B45]">
-                      {sample.expertReview.graderCredentials ?? 'Certified Jute Quality Grader'}
+                      {sample.expertReview.graderCredentials ??
+                        (isBn ? 'প্রত্যয়িত পাট মান গ্রেডার' : 'Certified Jute Quality Grader')}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#555F59]">Review Date</p>
+                    <p className="text-xs text-[#555F59]">
+                      {isBn ? 'পর্যালোচনার তারিখ' : 'Review Date'}
+                    </p>
                     <p className="font-bold text-[#12372A]">
                       {formatDate(sample.expertReview.reviewedAt, lang)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs text-[#555F59]">Grading Standard</p>
+                    <p className="text-xs text-[#555F59]">
+                      {isBn ? 'গ্রেডিং মানদণ্ড' : 'Grading Standard'}
+                    </p>
                     <p className="font-bold text-[#12372A]">
                       {sample.expertReview.gradingStandard ?? 'BJRI / BSTI Bangla Jute Standard'}
                     </p>
@@ -407,7 +464,9 @@ export function QualityReportPage() {
                 </div>
 
                 <div className="rounded-xl border border-[#1F6B45]/25 bg-white p-4">
-                  <p className="text-xs font-semibold uppercase text-[#555F59]">Final Grade</p>
+                  <p className="text-xs font-semibold uppercase text-[#555F59]">
+                    {isBn ? 'চূড়ান্ত গ্রেড' : 'Final Grade'}
+                  </p>
                   <p className="mt-1 flex items-center gap-2 text-xl font-extrabold text-[#1F6B45]">
                     <ShieldCheck className="h-5 w-5" aria-hidden="true" />
                     {sample.expertReview.confirmedGrade}
@@ -418,24 +477,27 @@ export function QualityReportPage() {
                 {sample.expertReview.confirmedMeasurements && (
                   <div>
                     <p className="mb-2 text-xs font-bold uppercase text-[#555F59]">
-                      Verified Measurements
+                      {isBn ? 'যাচাইকৃত পরিমাপ' : 'Verified Measurements'}
                     </p>
                     <div className="grid grid-cols-2 gap-3 rounded-xl bg-[#FBF9F4] p-3.5 text-xs sm:grid-cols-4">
                       <span>
-                        Moisture:{' '}
+                        {isBn ? 'আর্দ্রতা:' : 'Moisture:'}{' '}
                         <strong>{sample.expertReview.confirmedMeasurements.moisturePercent ?? '—'}%</strong>
                       </span>
                       <span>
-                        Strength:{' '}
+                        {isBn ? 'শক্তি:' : 'Strength:'}{' '}
                         <strong>{sample.expertReview.confirmedMeasurements.strengthGtex ?? '—'} g/tex</strong>
                       </span>
                       <span>
-                        Fineness:{' '}
+                        {isBn ? 'সূক্ষ্মতা:' : 'Fineness:'}{' '}
                         <strong>{sample.expertReview.confirmedMeasurements.finenessTex ?? '—'} tex</strong>
                       </span>
                       <span>
-                        Length:{' '}
-                        <strong>{sample.expertReview.confirmedMeasurements.lengthCm ?? '—'} cm</strong>
+                        {isBn ? 'দৈর্ঘ্য:' : 'Length:'}{' '}
+                        <strong>
+                          {sample.expertReview.confirmedMeasurements.lengthCm ?? '—'}{' '}
+                          {isBn ? 'সেমি' : 'cm'}
+                        </strong>
                       </span>
                     </div>
                   </div>
@@ -444,20 +506,24 @@ export function QualityReportPage() {
                 {sample.expertReview.physicalObservations && (
                   <div>
                     <p className="mb-2 text-xs font-bold uppercase text-[#555F59]">
-                      Verified Physical Observations
+                      {isBn ? 'যাচাইকৃত সরেজমিন পর্যবেক্ষণ' : 'Verified Physical Observations'}
                     </p>
                     <div className="grid gap-2 rounded-xl bg-[#FBF9F4] p-3.5 text-xs sm:grid-cols-2">
                       <span>
-                        Colour consistency: <strong>{sample.expertReview.physicalObservations.colourConsistency}</strong>
+                        {isBn ? 'রঙের সামঞ্জস্য:' : 'Colour consistency:'}{' '}
+                        <strong>{sample.expertReview.physicalObservations.colourConsistency}</strong>
                       </span>
                       <span>
-                        Fibre uniformity: <strong>{sample.expertReview.physicalObservations.fibreUniformity}</strong>
+                        {isBn ? 'আঁশের সমতা:' : 'Fibre uniformity:'}{' '}
+                        <strong>{sample.expertReview.physicalObservations.fibreUniformity}</strong>
                       </span>
                       <span>
-                        Visible impurities: <strong>{sample.expertReview.physicalObservations.visibleImpurities}</strong>
+                        {isBn ? 'দৃশ্যমান ময়লা:' : 'Visible impurities:'}{' '}
+                        <strong>{sample.expertReview.physicalObservations.visibleImpurities}</strong>
                       </span>
                       <span>
-                        Visible damage: <strong>{sample.expertReview.physicalObservations.visibleDamage}</strong>
+                        {isBn ? 'দৃশ্যমান ক্ষতি:' : 'Visible damage:'}{' '}
+                        <strong>{sample.expertReview.physicalObservations.visibleDamage}</strong>
                       </span>
                     </div>
                   </div>
@@ -475,12 +541,16 @@ export function QualityReportPage() {
                       {sample.expertReview.agreesWithAi ? (
                         <>
                           <CheckCircle2 className="h-4 w-4 text-[#1F6B45]" />
-                          Grader confirmed alignment with AI preliminary observations
+                          {isBn
+                            ? 'গ্রেডার এআই প্রাথমিক পর্যবেক্ষণের সাথে একমত হয়েছেন'
+                            : 'Grader confirmed alignment with AI preliminary observations'}
                         </>
                       ) : (
                         <>
                           <AlertTriangle className="h-4 w-4 text-[#8A5300]" />
-                          Grader disagreed with AI preliminary findings
+                          {isBn
+                            ? 'গ্রেডার এআই প্রাথমিক ফলাফলের সাথে দ্বিমত পোষণ করেছেন'
+                            : 'Grader disagreed with AI preliminary findings'}
                         </>
                       )}
                     </p>
@@ -496,7 +566,7 @@ export function QualityReportPage() {
                   <div className="flex justify-end no-print">
                     <Button variant="secondary" onClick={() => setReassessOpen(true)}>
                       <RefreshCw className="h-4 w-4" />
-                      Request Reassessment
+                      {isBn ? 'পুনর্মূল্যায়নের অনুরোধ করুন' : 'Request Reassessment'}
                     </Button>
                   </div>
                 )}
@@ -511,7 +581,9 @@ export function QualityReportPage() {
                 {t('quality.measurementsTitle')}
               </h3>
               {sample.measurements.length === 0 ? (
-                <p className="mt-3 text-sm text-[#555F59]">No numerical readings recorded.</p>
+                <p className="mt-3 text-sm text-[#555F59]">
+                  {isBn ? 'কোনো সাংখ্যিক পরিমাপ সংরক্ষিত নেই।' : 'No numerical readings recorded.'}
+                </p>
               ) : (
                 <div className="mt-3 space-y-3">
                   {sample.measurements.map((m) => (
@@ -531,10 +603,18 @@ export function QualityReportPage() {
                         )}
                       </div>
                       <div className="grid grid-cols-2 gap-2 text-xs">
-                        <span>Moisture: {m.moisturePercent ?? '—'}%</span>
-                        <span>Strength: {m.strengthGtex ?? '—'} g/tex</span>
-                        <span>Fineness: {m.finenessTex ?? '—'} tex</span>
-                        <span>Length: {m.lengthCm ?? '—'} cm</span>
+                        <span>
+                          {isBn ? 'আর্দ্রতা:' : 'Moisture:'} {m.moisturePercent ?? '—'}%
+                        </span>
+                        <span>
+                          {isBn ? 'শক্তি:' : 'Strength:'} {m.strengthGtex ?? '—'} g/tex
+                        </span>
+                        <span>
+                          {isBn ? 'সূক্ষ্মতা:' : 'Fineness:'} {m.finenessTex ?? '—'} tex
+                        </span>
+                        <span>
+                          {isBn ? 'দৈর্ঘ্য:' : 'Length:'} {m.lengthCm ?? '—'} {isBn ? 'সেমি' : 'cm'}
+                        </span>
                       </div>
                     </div>
                   ))}
@@ -565,7 +645,9 @@ export function QualityReportPage() {
           {/* Sample Images */}
           {sample.images.length > 0 && (
             <div className="card-surface p-5 print-break-avoid">
-              <h3 className="mb-3 text-base font-extrabold text-[#12372A]">Sample Images</h3>
+              <h3 className="mb-3 text-base font-extrabold text-[#12372A]">
+                {isBn ? 'নমুনার ছবিসমূহ' : 'Sample Images'}
+              </h3>
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {sample.images.map((img) => (
                   <figure key={img.id} className="overflow-hidden rounded-xl border border-[#E5E0D5]">
@@ -590,26 +672,32 @@ export function QualityReportPage() {
       <Modal
         open={reassessOpen}
         onClose={() => setReassessOpen(false)}
-        title="Request Grade Reassessment"
+        title={isBn ? 'গ্রেড পুনর্মূল্যায়নের অনুরোধ' : 'Request Grade Reassessment'}
       >
         <form onSubmit={handleRequestReassessment} className="space-y-4">
           <p className="text-xs text-[#4A534D]">
-            Explain what physical details (moisture re-test, lustre, root cut, or new photos) should be re-evaluated by a professional grader.
+            {isBn
+              ? 'পেশাদার গ্রেডার কোন বিষয়গুলো (আর্দ্রতা পুনঃপরীক্ষা, উজ্জ্বলতা, গোড়া ছাঁটাই বা নতুন ছবি) পুনরায় যাচাই করবেন তা বিস্তারিত লিখুন।'
+              : 'Explain what physical details (moisture re-test, lustre, root cut, or new photos) should be re-evaluated by a professional grader.'}
           </p>
           <Textarea
-            label="Reason for reassessment"
+            label={isBn ? 'পুনর্মূল্যায়নের কারণ' : 'Reason for reassessment'}
             required
             rows={4}
             value={reassessReason}
             onChange={(e) => setReassessReason(e.target.value)}
-            placeholder="Describe why you are requesting a reassessment..."
+            placeholder={
+              isBn
+                ? 'কেন পুনর্মূল্যায়ন চাচ্ছেন তা লিখুন...'
+                : 'Describe why you are requesting a reassessment...'
+            }
           />
           <div className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => setReassessOpen(false)}>
               {t('common.cancel')}
             </Button>
             <Button type="submit" loading={requestingReassess}>
-              Submit Reassessment Request
+              {isBn ? 'পুনর্মূল্যায়ন অনুরোধ পাঠান' : 'Submit Reassessment Request'}
             </Button>
           </div>
         </form>
