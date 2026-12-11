@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+@theme {
+  --color-green-900: #12372A;
+  --color-green-700: #1F6B45;
+  --color-green-100: #E3F1E8;
+  --color-jute-500: #C8962E;
+  --color-jute-100: #F6EBD3;
+  --color-bg: #FBF9F4;
+  --color-text: #1E2420;
+  --color-danger: #B3261E;
+  --color-warning: #8A5300;
+
+  --font-sans: "Inter", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+  --font-bn: "Noto Sans Bengali", "Inter", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #FBF9F4;
+    color: #1E2420;
+    font-family: "Inter", "Noto Sans Bengali", system-ui, -apple-system, sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+
+  html[lang="bn"] {
+    font-family: "Noto Sans Bengali", "Inter", system-ui, -apple-system, sans-serif;
+  }
+
+  body {
+    margin: 0;
+    background-color: #FBF9F4;
+    color: #1E2420;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    color: #12372A;
+  }
+
+  :focus-visible {
+    outline: 3px solid #1F6B45;
+    outline-offset: 2px;
+  }
+}
+
+/* Touch target & spacing utilities */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+.card-surface {
+  background-color: #FFFFFF;
+  border-radius: 16px;
+  border: 1px solid #E5E0D5;
+}
+
+.input-surface {
+  border-radius: 10px;
+  min-height: 44px;
+}
+
+/* Browser print stylesheet for PDF export (handles Bangla reliably) */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #1E2420 !important;
+    font-family: "Noto Sans Bengali", "Inter", sans-serif !important;
+  }
+
+  header,
+  nav,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-break-avoid {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .card-surface {
+    border: 1px solid #D1D5DB !important;
+    box-shadow: none !important;
+  }
+}
