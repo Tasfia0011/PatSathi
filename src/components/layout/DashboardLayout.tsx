@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -27,6 +27,8 @@ import {
 import { useAuth } from '../../app/AuthContext';
 import { Drawer } from '../ui/Modal';
 
+let savedDesktopSidebarScrollTop = 0;
+
 export function DashboardLayout({
   title,
   subtitle,
@@ -47,6 +49,13 @@ export function DashboardLayout({
   const isBn = i18n.language === 'bn';
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const desktopSidebarRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (desktopSidebarRef.current) {
+      desktopSidebarRef.current.scrollTop = savedDesktopSidebarScrollTop;
+    }
+  }, [user?.id]);
 
   const renderHeaderBanner = () => {
     const HeaderIcon = BannerIcon ?? Leaf;
@@ -172,7 +181,9 @@ export function DashboardLayout({
             to={item.to}
             end
             onClick={() => {
-              window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+              if (desktopSidebarRef.current) {
+                savedDesktopSidebarScrollTop = desktopSidebarRef.current.scrollTop;
+              }
               onClick?.();
             }}
             className={({ isActive }) =>
@@ -208,7 +219,15 @@ export function DashboardLayout({
       <div className="flex flex-col gap-6 lg:flex-row">
         {/* Desktop Side Menu */}
         <aside className="hidden w-64 shrink-0 lg:block no-print">
-          <div className="card-surface sticky top-24 space-y-4 p-4">
+          <div
+            ref={desktopSidebarRef}
+            onScroll={() => {
+              if (desktopSidebarRef.current) {
+                savedDesktopSidebarScrollTop = desktopSidebarRef.current.scrollTop;
+              }
+            }}
+            className="card-surface sticky top-24 space-y-4 p-4 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto"
+          >
             <div className="flex items-center gap-3 border-b border-[#E5E0D5] pb-3.5">
               {user.avatarUrl ? (
                 <img
@@ -273,6 +292,7 @@ export function DashboardLayout({
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         title={user.name}
+        scrollKey="dashboard-drawer"
       >
         {renderLinks(() => setDrawerOpen(false))}
       </Drawer>

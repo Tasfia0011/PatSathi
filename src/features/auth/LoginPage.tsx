@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -117,6 +117,34 @@ export function LoginPage() {
     <div className="mx-auto max-w-4xl px-4 py-10">
       <div className="grid gap-6 md:grid-cols-12">
         <div className="card-surface p-6 md:col-span-7">
+          <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-xl border border-[#E5E0D5] bg-[#FBF9F4] p-1">
+            <NavLink
+              to="/login"
+              state={location.state}
+              className={({ isActive }) =>
+                `flex min-h-[44px] items-center justify-center rounded-lg px-3 text-sm transition-colors ${
+                  isActive
+                    ? 'bg-[#1F6B45] font-extrabold text-white shadow-xs'
+                    : 'font-semibold text-[#12372A] hover:bg-[#E3F1E8]'
+                }`
+              }
+            >
+              {t('nav.login')}
+            </NavLink>
+            <NavLink
+              to="/signup"
+              state={location.state}
+              className={({ isActive }) =>
+                `flex min-h-[44px] items-center justify-center rounded-lg px-3 text-sm transition-colors ${
+                  isActive
+                    ? 'bg-[#1F6B45] font-extrabold text-white shadow-xs'
+                    : 'font-semibold text-[#12372A] hover:bg-[#E3F1E8]'
+                }`
+              }
+            >
+              {t('nav.signup')}
+            </NavLink>
+          </div>
           <h1 className="text-2xl font-extrabold text-[#12372A]">{t('auth.loginTitle')}</h1>
           <p className="mt-1 text-sm text-[#4A534D]">{t('auth.loginSubtitle')}</p>
 
