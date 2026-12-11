@@ -43,7 +43,11 @@ export function AuthCallbackPage() {
           setReturnTo(res.returnTo);
           setStatus('onboarding');
         } else {
-          showToast('Signed in with Google');
+          showToast(
+            res.provider === 'google'
+              ? 'Signed in with Google'
+              : 'Email verified and signed in!',
+          );
           navigate(res.returnTo, { replace: true });
         }
       })

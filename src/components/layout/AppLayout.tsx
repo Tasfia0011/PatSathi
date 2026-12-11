@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
@@ -33,8 +33,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const { showToast } = useToast();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const queryClient = useQueryClient();
   const lang = i18n.language === 'bn' ? 'bn' : 'en';
+  const onAuthRoute = pathname === '/login' || pathname === '/signup';
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
@@ -64,6 +66,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     { to: '/quality', label: t('nav.quality') },
     { to: '/marketplace', label: t('nav.marketplace') },
     { to: '/trading', label: t('nav.trading') },
+    { to: '/community', label: t('nav.community') },
     { to: '/guides', label: t('nav.guides') },
     { to: '/insights', label: t('nav.insights') },
   ];
@@ -135,7 +138,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `rounded-full px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  `whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-colors xl:px-3.5 ${
                     isActive
                       ? 'bg-[#E3F1E8] text-[#12372A]'
                       : 'text-[#313A34] hover:bg-[#FBF9F4] hover:text-[#12372A]'
@@ -197,18 +200,32 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </Link>
             ) : (
               <div className="flex items-center gap-1.5">
-                <Link
+                <NavLink
                   to="/login"
-                  className="hidden min-h-[44px] items-center rounded-full border border-[#CFC9BA] bg-white px-4 py-2 text-xs font-bold text-[#12372A] transition-colors hover:bg-[#E3F1E8] sm:inline-flex"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[44px] items-center rounded-full border px-3 py-2 text-xs transition-colors sm:px-4 ${
+                      isActive
+                        ? 'border-[#1F6B45] bg-[#1F6B45] font-extrabold text-white shadow-xs'
+                        : 'border-[#CFC9BA] bg-white font-semibold text-[#12372A] hover:bg-[#E3F1E8]'
+                    }`
+                  }
                 >
                   {t('nav.login')}
-                </Link>
-                <Link
+                </NavLink>
+                <NavLink
                   to="/signup"
-                  className="inline-flex min-h-[44px] items-center rounded-full border border-[#12372A] bg-[#CDE649] px-4 py-2 text-xs font-extrabold text-[#12372A] transition-colors hover:bg-[#bdd838] sm:px-5"
+                  className={({ isActive }) =>
+                    `inline-flex min-h-[44px] items-center rounded-full border px-3 py-2 text-xs transition-colors sm:px-5 ${
+                      isActive
+                        ? 'border-[#1F6B45] bg-[#1F6B45] font-extrabold text-white shadow-xs'
+                        : onAuthRoute
+                          ? 'border-[#CFC9BA] bg-white font-semibold text-[#12372A] hover:bg-[#E3F1E8]'
+                          : 'border-[#12372A] bg-[#CDE649] font-extrabold text-[#12372A] hover:bg-[#bdd838]'
+                    }`
+                  }
                 >
                   {t('nav.signup')}
-                </Link>
+                </NavLink>
               </div>
             )}
           </div>
@@ -216,7 +233,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pb-20 lg:pb-0">{children}<AutoLocalize /></main>
+      <main className="flex-1 pb-20 lg:pb-0">
+        {children}
+        <AutoLocalize />
+      </main>
 
       {/* Reference-Inspired Dark Forest Green Footer */}
       <footer className="bg-[#12372A] px-4 pb-24 pt-10 text-[#E3F1E8] lg:pb-10 no-print">
@@ -463,6 +483,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         open={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
         title={`${t('brand.name')} (${t('brand.nameBn')})`}
+        scrollKey="app-mobile-drawer"
       >
         <div className="flex flex-col gap-1.5">
           {[
@@ -483,6 +504,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             ...(user
               ? [
                   { to: '/dashboard', label: t('nav.dashboard') },
+                  { to: '/community', label: t('nav.community') },
                   { to: '/orders', label: t('nav.orders') },
                   { to: '/requests', label: t('nav.requests') },
                   { to: '/profile', label: t('nav.profile') },
@@ -497,14 +519,21 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   { to: '/signup', label: t('nav.signup') },
                 ]),
           ].map((link) => (
-            <Link
+            <NavLink
               key={link.to}
               to={link.to}
+              end={link.to === '/'}
               onClick={() => setMobileMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold text-[#12372A] hover:bg-[#E3F1E8]"
+              className={({ isActive }) =>
+                `flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#1F6B45] text-white shadow-xs'
+                    : 'text-[#12372A] hover:bg-[#E3F1E8]'
+                }`
+              }
             >
               {link.label}
-            </Link>
+            </NavLink>
           ))}
 
           {user && (

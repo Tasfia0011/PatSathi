@@ -87,7 +87,7 @@ export function QualityListPage() {
           </Button>
         </Link>
         <Link to="/quality/intelligence">
-          <Button variant="ghost"> {t("quality.intelligenceLink")}</Button>
+          <Button variant="ghost">{t("quality.intelligenceLink")}</Button>
         </Link>
       </div>
 

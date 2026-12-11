@@ -391,3 +391,54 @@ export interface ComplaintReport {
   status: 'open' | 'resolved' | 'dismissed';
   createdAt: string;
 }
+
+export type CommunityCategory = 'cultivation' | 'retting' | 'quality' | 'market';
+
+export interface CommunityComment {
+  id: string;
+  postId: string;
+  authorId: string;
+  authorName: string;
+  authorAvatarUrl?: string;
+  authorDistrict?: string;
+  content: string;
+  createdAt: string;
+}
+
+export interface CommunityPost {
+  id: string;
+  authorId: string;
+  authorName: string;
+  authorAvatarUrl?: string;
+  authorDistrict?: string;
+  authorRole?: UserRole;
+  category: CommunityCategory;
+  content: string;
+  imageUrl?: string;
+  likesCount: number;
+  likedByMe: boolean;
+  commentsCount: number;
+  comments: CommunityComment[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type CommunityReportReason = 'inappropriate' | 'spam' | 'misleading' | 'other';
+
+export interface CommunityReport {
+  id: string;
+  postId?: string;
+  reporterId: string;
+  reporterName: string;
+  reason: CommunityReportReason;
+  details?: string;
+  postContentSnapshot: string;
+  postImageSnapshot?: string;
+  postAuthorId?: string;
+  postAuthorName: string;
+  postAuthorDistrict?: string;
+  status: 'open' | 'removed' | 'dismissed';
+  reviewedBy?: string;
+  reviewedAt?: string;
+  createdAt: string;
+}
