@@ -695,17 +695,28 @@ export function AdminCommunityPage() {
               </div>
 
               {report.details && (
-                <p className="rounded-xl border border-[#C8962E]/30 bg-[#F6EBD3]/40 px-3 py-2 text-xs text-[#313A34]">
+                <p
+                  data-no-autolocalize="true"
+                  className="rounded-xl border border-[#C8962E]/30 bg-[#F6EBD3]/40 px-3 py-2 text-xs text-[#313A34]"
+                >
                   {report.details}
                 </p>
               )}
 
               <div className="rounded-xl border border-[#E5E0D5] bg-[#FBF9F4] p-3.5 space-y-2">
                 <p className="text-xs font-bold text-[#12372A]">
-                  {t('community.adminModeration.postAuthor')}: {report.postAuthorName}
-                  {report.postAuthorDistrict ? ` (${report.postAuthorDistrict})` : ''}
+                  {t('community.adminModeration.postAuthor')}:{' '}
+                  <span data-no-autolocalize="true">{report.postAuthorName}</span>
+                  {report.postAuthorDistrict ? (
+                    <span data-no-autolocalize="true"> ({report.postAuthorDistrict})</span>
+                  ) : (
+                    ''
+                  )}
                 </p>
-                <p className="whitespace-pre-wrap text-sm text-[#1E2420]">
+                <p
+                  data-no-autolocalize="true"
+                  className="whitespace-pre-wrap text-sm text-[#1E2420]"
+                >
                   {report.postContentSnapshot}
                 </p>
                 {report.postImageSnapshot && (

@@ -200,7 +200,9 @@ export function PostComposerModal({
                   </div>
                 )}
                 <div>
-                  <p className="text-sm font-extrabold text-[#12372A]">{user.name}</p>
+                  <p data-no-autolocalize="true" className="text-sm font-extrabold text-[#12372A]">
+                    {user.name}
+                  </p>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#555F59]">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3 w-3 text-[#1F6B45]" aria-hidden="true" />
@@ -216,7 +218,10 @@ export function PostComposerModal({
               </span>
             </div>
 
-            <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#1E2420]">
+            <p
+              data-no-autolocalize="true"
+              className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#1E2420]"
+            >
               {content.trim()}
             </p>
 

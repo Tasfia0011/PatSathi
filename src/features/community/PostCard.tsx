@@ -129,7 +129,7 @@ export function PostCard({
           <Avatar name={post.authorName} avatarUrl={post.authorAvatarUrl} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="truncate text-base font-extrabold text-[#12372A]">
+              <h2 data-no-autolocalize="true" className="truncate text-base font-extrabold text-[#12372A]">
                 {post.authorName}
               </h2>
               {post.authorRole && (
@@ -164,7 +164,10 @@ export function PostCard({
       </div>
 
       {/* Content */}
-      <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#1E2420]">
+      <p
+        data-no-autolocalize="true"
+        className="whitespace-pre-wrap text-[15px] leading-relaxed text-[#1E2420]"
+      >
         {post.content}
       </p>
 
@@ -274,13 +277,13 @@ export function PostCard({
                   >
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
-                        <span className="font-extrabold text-[#12372A]">
+                        <span data-no-autolocalize="true" className="font-extrabold text-[#12372A]">
                           {comment.authorName}
                         </span>
                         {comment.authorDistrict && (
                           <>
                             <span className="text-[#555F59]">•</span>
-                            <span className="font-semibold text-[#1F6B45]">
+                            <span data-no-autolocalize="true" className="font-semibold text-[#1F6B45]">
                               {comment.authorDistrict}
                             </span>
                           </>
@@ -290,7 +293,10 @@ export function PostCard({
                           {formatDate(comment.createdAt, lang)}
                         </span>
                       </div>
-                      <p className="mt-1 whitespace-pre-wrap text-sm text-[#1E2420]">
+                      <p
+                        data-no-autolocalize="true"
+                        className="mt-1 whitespace-pre-wrap text-sm text-[#1E2420]"
+                      >
                         {comment.content}
                       </p>
                     </div>

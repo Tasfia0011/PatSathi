@@ -289,12 +289,12 @@ export function TradingListPage() {
             </p>
           </div>
         </div>
-        <div className="card-surface flex items-center justify-between gap-3 bg-[#12372A] p-4 text-xs text-white">
+        <div className="card-surface flex items-center justify-between gap-3 bg-[#0B2B20] p-4 text-xs text-white">
           <div>
-            <p className="font-extrabold text-[#CDE649]">
+            <p className="font-extrabold text-[#E6FF66]">
               {isBn ? 'বুদ্ধিমত্তার সাথে বাণিজ্য করুন, ভালো ফলন গড়ুন।' : 'Trade Smart. Grow Better.'}
             </p>
-            <p className="mt-0.5 text-[#E3F1E8]/90">
+            <p className="mt-0.5 text-white">
               {isBn
                 ? 'গ্রেড তুলনা বা জাগ দেওয়ার মানদণ্ড বুঝতে সাহায্য দরকার? পাটসাথী নির্দেশিকা ও জেমিনি সহায়কের সাহায্য নিন।'
                 : 'Need help comparing grades or retting standards? Ask PatShathi Guides & Gemini Helper.'}

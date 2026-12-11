@@ -26,6 +26,7 @@ import { Drawer, Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { formatDate } from '../../utils/format';
 import { useToast } from '../ui/Toast';
+import { AutoLocalize } from '../../i18n/AutoLocalize';
 
 export function AppLayout({ children }: { children: React.ReactNode }) {
   const { t, i18n } = useTranslation();
@@ -216,7 +217,10 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
       </header>
 
       {/* Main Content */}
-      <main className="flex-1 pb-20 lg:pb-0">{children}</main>
+      <main className="flex-1 pb-20 lg:pb-0">
+        {children}
+        <AutoLocalize />
+      </main>
 
       {/* Reference-Inspired Dark Forest Green Footer */}
       <footer className="bg-[#12372A] px-4 pb-24 pt-10 text-[#E3F1E8] lg:pb-10 no-print">

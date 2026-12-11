@@ -146,7 +146,38 @@
     "benefit3Title": "Market access for makers",
     "benefit3Desc": "Small jute workshops gain an online storefront with order tracking and custom bulk inquiries.",
     "footerCopy": "PatShathi (পাটসাথী) — Powering Everyday Jute Business.",
-    "footerNote": "Competition prototype: online payments, live IoT hardware, and ML grading models are outside current scope."
+    "footerNote": "Competition prototype: online payments, live IoT hardware, and ML grading models are outside current scope.",
+    "teamFarmerRole": "Tossa & Deshi Jute Grower • Faridpur",
+    "teamFarmerCta": "Submit Sample",
+    "teamSellerRole": "Approved Artisan Jute Seller • Tangail",
+    "teamSellerCta": "Shop Products",
+    "teamGraderRole": "Expert Jute Fibre Grader • Quality Review",
+    "teamGraderCta": "View Passports",
+    "teamTraderRole": "Raw-Jute Trader • Narayanganj",
+    "teamTraderCta": "Raw Jute Trade",
+    "previousEcosystemRole": "Previous ecosystem role",
+    "nextEcosystemRole": "Next ecosystem role",
+    "faq1Question": "How does the PatShathi Jute Quality Passport work?",
+    "faq1Answer": "Farmers upload daylight jute fibre photos and optional moisture or length readings. Certified graders inspect the submission and issue a QR-linked Quality Passport that can be attached to raw-jute listings.",
+    "faq2Question": "Are automated predictions official government certifications?",
+    "faq2Answer": "No. Any demo screening result is clearly labelled as a simulated demo result, and every passport states: “Platform record, not government certification.”",
+    "faq3Question": "How do farmers and buyers trade raw jute safely?",
+    "faq3Answer": "Farmers publish batches with quantity, expected BDT price, and optional linked passports. Buyers send offers, and contact phone numbers are revealed only after the farmer accepts an offer.",
+    "faq4Question": "How do artisans sell jute products & receive orders?",
+    "faq4Answer": "Users submit a shop application for admin approval. Approved sellers list jute fashion, home décor, packaging, and innovative products, and buyers check out with Cash on Delivery or seller-arranged payment.",
+    "intelligenceSuites": "Intelligence Suites",
+    "smartToolsTitle": "Smart Tools Across Every Stage of Jute",
+    "processingIntelligence": "Processing Intelligence",
+    "processingIntelligenceDesc": "RatingSense AI, quality prediction, drying monitoring, cost tracking, and history.",
+    "qualityIntelligence": "Quality Intelligence",
+    "qualityIntelligenceDesc": "Consistency, defect analysis, FiberBlend, Yarn AI, anomalies, and dispute resolution.",
+    "wasteSustainability": "Waste & Sustainability",
+    "wasteSustainabilityDesc": "Jute waste AI, recycling suggestions, pricing, water efficiency, and carbon analysis.",
+    "smartMillTools": "Smart Mill Tools",
+    "smartMillToolsDesc": "Demand analysis, production and inventory forecasting, maintenance, and loss analysis.",
+    "tradingExportTools": "Trading & Export Tools",
+    "tradingExportToolsDesc": "Buyer discovery, negotiation limits, bulk planning, demand analysis, and export verification.",
+    "openTools": "Open tools"
   },
   "auth": {
     "loginTitle": "Welcome back to PatShathi",
@@ -214,7 +245,10 @@
       "needs_better_sample": "Needs better sample"
     },
     "compareTitle": "Compare Jute Batches",
-    "compareSubtitle": "Select up to 3 samples to compare variety, measurements, and grade status side by side."
+    "compareSubtitle": "Select up to 3 samples to compare variety, measurements, and grade status side by side.",
+    "intelligenceLink": "Defect Heatmap, Blend & Yarn AI",
+    "noAssessments": "No quality assessments yet",
+    "createFirstAssessment": "Create your first sample assessment to receive a Gemini AI preliminary report and an expert-verified quality passport"
   },
   "expert": {
     "title": "Expert Grader Review Queue",
@@ -327,7 +361,11 @@
     "tableTitle": "Recent Regional Price Records",
     "source": "Source",
     "date": "Date",
-    "district": "District"
+    "district": "District",
+    "variety": "Variety / Grade",
+    "price": "Price",
+    "unit": "Unit",
+    "status": "Status"
   },
   "admin": {
     "title": "Admin Console",

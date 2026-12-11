@@ -58,7 +58,10 @@ export function ReportPostModal({ open, onClose, post, onSubmit }: ReportPostMod
   return (
     <Modal open={open} onClose={onClose} title={t('community.report.title')} maxWidth="max-w-md">
       <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-        <div className="rounded-xl border border-[#E5E0D5] bg-[#FBF9F4] p-3 text-xs text-[#313A34]">
+        <div
+          data-no-autolocalize="true"
+          className="rounded-xl border border-[#E5E0D5] bg-[#FBF9F4] p-3 text-xs text-[#313A34]"
+        >
           <p className="font-bold text-[#12372A]">{post.authorName}</p>
           <p className="mt-1 line-clamp-2">{post.content}</p>
         </div>
