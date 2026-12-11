@@ -38,7 +38,11 @@
     "sustainability": "Waste & Sustainability",
     "mill": "Smart Mill Tools",
     "tradingIntel": "Trading & Export AI",
-    "community": "Farmers Community"
+    "community": "Farmers Community",
+    "features": "Core Features",
+    "moreTools": "Dashboard & Tools",
+    "guestBanner": "Explore jute grading, trading, and community across Bangladesh.",
+    "viewAccount": "Account Menu"
   },
   "common": {
     "loading": "Loading...",
@@ -195,7 +199,28 @@
     "hasAccount": "Already have an account?",
     "demoAccounts": "Quick demo accounts (one-click sign in)",
     "suspendedError": "This account has been suspended. Please contact an administrator.",
-    "invalidCredentials": "Invalid email or password."
+    "invalidCredentials": "Invalid email or password.",
+    "orGoogle": "Continue with Google",
+    "redirectingGoogle": "Redirecting to Google...",
+    "orEmail": "or sign in with email",
+    "orRegisterEmail": "or register with email",
+    "signupGoogle": "Sign up with Google",
+    "signupGoogleHint": "Choose your role and district below, then sign up instantly with Google (saved for future sign-ins):",
+    "demoHint": "One-click sign in (password: demo123) — persists across refreshes in Supabase.",
+    "cloudConnectedTitle": "Supabase Cloud Auth Connected",
+    "cloudConnectedDesc": "Every sign-in, quality sample, batch, waste log, and order is saved directly to Supabase.",
+    "cloudConnectedBullet": "Google & email accounts persist across page reloads.",
+    "completingGoogle": "Completing Google Sign-In...",
+    "verifyingAccount": "Verifying and saving your account with PatShathi.",
+    "googleSignInFailed": "Google Sign-In Failed",
+    "backToLogin": "Back to Sign in",
+    "completeProfileTitle": "Complete Your PatShathi Profile",
+    "completeProfileSubtitle": "will be saved for future one-click sign-in.",
+    "saveAccountContinue": "Save Account & Continue",
+    "accessRestrictedTitle": "Access restricted",
+    "accessRestrictedSeller": "This area is reserved for approved PatShathi sellers.",
+    "accessRestrictedRole": "Your current account role does not have permission to open this screen.",
+    "backToDashboard": "Back to Dashboard"
   },
   "quality": {
     "title": "Jute Quality Assessments",
@@ -248,7 +273,23 @@
     "compareSubtitle": "Select up to 3 samples to compare variety, measurements, and grade status side by side.",
     "intelligenceLink": "Defect Heatmap, Blend & Yarn AI",
     "noAssessments": "No quality assessments yet",
-    "createFirstAssessment": "Create your first sample assessment to receive a Gemini AI preliminary report and an expert-verified quality passport"
+    "createFirstAssessment": "Create your first sample assessment to receive a Gemini AI preliminary report and an expert-verified quality passport",
+    "harvestLabel": "Harvest",
+    "aiScreeningReady": "AI Screening Ready",
+    "awaitingGrader": "Awaiting grader",
+    "historyTitle": "Quality History Across Harvests",
+    "historySubtitle": "Track previous assessments and compare how fibre quality observations evolve across harvests.",
+    "totalAssessments": "Total Harvest Assessments",
+    "graderVerifiedCount": "Professional Grader Verified",
+    "avgMoisture": "Average Moisture Across Harvests",
+    "trendTitle": "Moisture (%) & Strength (g/tex) Trend Across Harvests",
+    "colHarvest": "Harvest & Sample",
+    "colMetrics": "Moisture / Strength",
+    "colAi": "AI Visual Observation",
+    "colGrader": "Professional Grade",
+    "colStatus": "Status",
+    "notRun": "Not run",
+    "pendingReview": "Pending review"
   },
   "expert": {
     "title": "Expert Grader Review Queue",
@@ -313,7 +354,17 @@
       "delivered": "Delivered",
       "cancel_requested": "Cancellation requested",
       "cancelled": "Cancelled"
-    }
+    },
+    "pricePlaceholder": "e.g. 2000",
+    "sortLabel": "Sort",
+    "noMatchingTitle": "No matching products",
+    "noMatchingDesc": "Try clearing filters or searching another jute product category.",
+    "resetFilters": "Reset filters",
+    "signInToCart": "Sign in to save items in your cart and place orders.",
+    "noOrdersYet": "No orders yet",
+    "sellerLabel": "Seller",
+    "totalLabel": "Total",
+    "cancelRequestSent": "Cancellation request sent to seller"
   },
   "seller": {
     "applyTitle": "Apply to become a PatShathi Seller",
@@ -365,7 +416,9 @@
     "variety": "Variety / Grade",
     "price": "Price",
     "unit": "Unit",
-    "status": "Status"
+    "status": "Status",
+    "noRecordsTitle": "No regional price records available",
+    "noRecordsDesc": "Prices appear here only when verified or indicative market logs are published."
   },
   "admin": {
     "title": "Admin Console",
@@ -493,5 +546,38 @@
       "statusDismissed": "Dismissed",
       "postAlreadyRemoved": "Original post already removed"
     }
+  },
+  "profile": {
+    "roleLabel": "Role",
+    "sellerStatusLabel": "Seller",
+    "preferredLanguageLabel": "Preferred language",
+    "langEnglish": "English",
+    "langBangla": "Bangla (বাংলা)",
+    "credentialsLabel": "Professional Credentials (shown on verified grading reports)",
+    "credentialsPlaceholder": "e.g. BJRI Certified Senior Jute Grader • Reg #JG-204",
+    "savedToast": "Profile and language preferences saved",
+    "linkGoogleError": "Unable to link Google account",
+    "connectedAccountsTitle": "Connected Sign-In Accounts",
+    "connectedAccountsDesc": "Accounts linked to your PatShathi profile for future sign-in.",
+    "connectGoogle": "Connect Google Account",
+    "connecting": "Connecting...",
+    "noLinkedProviders": "No linked sign-in providers recorded yet.",
+    "providerGoogle": "Google Account",
+    "providerEmail": "Email & Password",
+    "lastSignedIn": "Last signed in",
+    "savedBadge": "Saved"
+  },
+  "upload": {
+    "chooseButton": "Choose JPG, PNG, WebP (max 5 MB)",
+    "camera": "Camera",
+    "invalidType": "Only JPG, PNG, or WebP images are supported.",
+    "tooLarge": "Each image must be 5 MB or smaller.",
+    "maxLimit": "Maximum images limit reached."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or has been moved.",
+    "backHome": "Back to Home",
+    "exploreMarket": "Explore Marketplace"
   }
 }

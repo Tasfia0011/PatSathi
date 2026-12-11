@@ -7,8 +7,8 @@ import {
   type SignUpInput,
 } from '../services/authService';
 import { getSupabaseClient } from '../services/supabaseClient';
-import { setAppLanguage } from '../i18n';
-import type { UserProfile } from '../types';
+import { getSavedLanguage, hasSavedLanguage, setAppLanguage } from '../i18n';
+import type { LanguageCode, UserProfile } from '../types';
 
 interface AuthContextValue {
   user: UserProfile | null;
@@ -18,9 +18,25 @@ interface AuthContextValue {
   signInWithGoogle: (options?: GoogleOAuthOptions) => Promise<void>;
   signOut: () => Promise<void>;
   refreshProfile: () => Promise<void>;
+  setLanguage: (lang: LanguageCode) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
+
+function reconcileLanguagePreference(profile: UserProfile | null): UserProfile | null {
+  if (!profile) return null;
+  // Never overwrite an explicitly persisted browser language choice (e.g. on tab focus / token refresh).
+  if (hasSavedLanguage()) {
+    const saved = getSavedLanguage();
+    return profile.preferredLanguage === saved
+      ? profile
+      : { ...profile, preferredLanguage: saved };
+  }
+  if (profile.preferredLanguage) {
+    setAppLanguage(profile.preferredLanguage);
+  }
+  return profile;
+}
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
@@ -30,12 +46,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const syncProfile = useCallback(async (authUserHint?: User) => {
     const seq = ++authSeqRef.current;
     try {
-      const profile = await authService.getProfile(authUserHint);
+      const rawProfile = await authService.getProfile(authUserHint);
       if (seq !== authSeqRef.current) return;
+      const profile = reconcileLanguagePreference(rawProfile);
       setUser(profile);
-      if (profile?.preferredLanguage) {
-        setAppLanguage(profile.preferredLanguage);
-      }
     } catch (err) {
       if (seq !== authSeqRef.current) return;
       console.error('Auth profile sync failed:', err);
@@ -85,10 +99,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     };
   }, [syncProfile]);
 
+  const setLanguage = useCallback(
+    async (lang: LanguageCode) => {
+      setAppLanguage(lang);
+      setUser((prev) => (prev ? { ...prev, preferredLanguage: lang } : prev));
+      if (user) {
+        try {
+          await authService.updateProfile(user.id, { preferredLanguage: lang });
+        } catch (err) {
+          console.warn('Unable to sync preferred language to profile:', err);
+        }
+      }
+    },
+    [user],
+  );
+
   const signIn = async (input: SignInInput) => {
     const seq = ++authSeqRef.current;
-    const profile = await authService.signIn(input);
-    // Re-claim sequence so any concurrent listener emission before resolution does not win
+    const rawProfile = await authService.signIn(input);
+    const profile = reconcileLanguagePreference(rawProfile) ?? rawProfile;
     if (seq >= authSeqRef.current) {
       authSeqRef.current = seq;
     } else {
@@ -96,15 +125,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(profile);
     setLoading(false);
-    if (profile.preferredLanguage) {
-      setAppLanguage(profile.preferredLanguage);
-    }
     return profile;
   };
 
   const signUp = async (input: SignUpInput) => {
     const seq = ++authSeqRef.current;
-    const profile = await authService.signUp(input);
+    const rawProfile = await authService.signUp(input);
+    const profile = reconcileLanguagePreference(rawProfile) ?? rawProfile;
     if (seq >= authSeqRef.current) {
       authSeqRef.current = seq;
     } else {
@@ -112,9 +139,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
     setUser(profile);
     setLoading(false);
-    if (profile.preferredLanguage) {
-      setAppLanguage(profile.preferredLanguage);
-    }
     return profile;
   };
 
@@ -131,7 +155,16 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, signIn, signUp, signInWithGoogle, signOut, refreshProfile }}
+      value={{
+        user,
+        loading,
+        signIn,
+        signUp,
+        signInWithGoogle,
+        signOut,
+        refreshProfile,
+        setLanguage,
+      }}
     >
       {children}
     </AuthContext.Provider>

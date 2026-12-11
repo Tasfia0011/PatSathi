@@ -19,6 +19,7 @@ import {
   Waves,
 } from "lucide-react";
 import { productsService } from "../../services/marketService";
+import { DashboardLayout } from "../../components/layout/DashboardLayout";
 import { ProductCard } from "../../components/ui/Cards";
 import { Skeleton } from "../../components/ui/DataStates";
 import { DataLabel } from "../../components/ui/Badge";
@@ -91,9 +92,10 @@ export function LandingPage() {
   ];
 
   return (
-    <div className="bg-[#FBF9F4]">
-      {/* 1. Reference Full-Bleed Atmospheric Jute Hero */}
-      <section className="relative overflow-hidden bg-[#12372A] text-white">
+    <DashboardLayout showHeroBanner={false} hidePageHeader>
+      <div className="space-y-12">
+        {/* 1. Reference Full-Bleed Atmospheric Jute Hero */}
+        <section className="relative overflow-hidden rounded-2xl bg-[#12372A] text-white">
         <img
           src="/images/jute/hero-field.jpg"
           alt="Bangladeshi golden and green jute field ready for harvest"
@@ -129,7 +131,7 @@ export function LandingPage() {
           GOLDEN JUTE
         </div>
 
-        <div className="relative z-10 mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 sm:pb-28 sm:pt-20 lg:pb-32 lg:pt-24">
+        <div className="relative z-10 px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-16">
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
               <Leaf className="h-3.5 w-3.5 text-[#CDE649]" aria-hidden="true" />
@@ -163,7 +165,7 @@ export function LandingPage() {
       </section>
 
       {/* 2. Reference Overlapping Dual-Photo "About Our Jute Platform" */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+      <section className="py-2">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           {/* Left: Overlapping Dual Jute Photos */}
           <div className="relative mx-auto w-full max-w-lg pb-12 sm:pb-16 lg:col-span-5 lg:max-w-none">
@@ -269,7 +271,7 @@ export function LandingPage() {
       </section>
 
       {/* 3. Featured Jute Marketplace Products & Innovation Spotlight */}
-      <section className="mx-auto max-w-7xl px-4 pb-14 sm:px-6">
+      <section className="py-2">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
@@ -331,8 +333,8 @@ export function LandingPage() {
       </section>
 
       {/* 4. Reference Soft Sage "Our Ecosystem / Meet The People Behind PatShathi" Strip */}
-      <section className="bg-[#E3EDE6] px-4 py-14 sm:px-6 lg:py-16">
-        <div className="mx-auto max-w-7xl">
+      <section className="rounded-2xl bg-[#E3EDE6] px-5 py-10 sm:px-8 lg:py-12">
+        <div>
           <div className="mb-8 grid items-end gap-4 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
@@ -416,7 +418,7 @@ export function LandingPage() {
       </section>
 
       {/* 5. Reference FAQ Accordion + Jute Photo */}
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20">
+      <section className="py-2">
         <div className="mb-8 grid items-end gap-4 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
@@ -517,7 +519,7 @@ export function LandingPage() {
       </section>
 
       {/* 6. Integrated 5-Suite Intelligence Hub & How It Works Strip */}
-      <section className="mx-auto max-w-7xl space-y-10 px-4 pb-14 sm:px-6">
+      <section className="space-y-10 pb-6">
         <div>
           <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
             {t("landing.intelligenceSuites")}
@@ -623,6 +625,7 @@ export function LandingPage() {
           })}
         </div>
       </section>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

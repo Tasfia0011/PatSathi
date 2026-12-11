@@ -26,7 +26,7 @@ export function OrdersPage() {
   const handleCancelRequest = async (orderId: string) => {
     await ordersService.requestCancel(orderId, 'Requested by buyer before shipping');
     await queryClient.invalidateQueries({ queryKey: ['orders', user?.id] });
-    showToast('Cancellation request sent to seller');
+    showToast(t('market.cancelRequestSent'));
   };
 
   return (
@@ -37,7 +37,7 @@ export function OrdersPage() {
         <ErrorState onRetry={() => void refetch()} />
       ) : orders.length === 0 ? (
         <EmptyState
-          title="No orders yet"
+          title={t('market.noOrdersYet')}
           action={
             <Link to="/marketplace">
               <Button>{t('landing.ctaMarket')}</Button>
@@ -52,7 +52,7 @@ export function OrdersPage() {
                 <div>
                   <p className="text-sm font-extrabold text-[#12372A]">{order.orderNumber}</p>
                   <p className="text-xs text-[#555F59]">
-                    Seller: {order.shopName} • {formatDate(order.createdAt, lang)}
+                    {t('market.sellerLabel')}: <span data-no-autolocalize="true">{order.shopName}</span> • {formatDate(order.createdAt, lang)}
                   </p>
                 </div>
                 <StatusBadge
@@ -79,7 +79,7 @@ export function OrdersPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#F0ECE1] pt-3">
                 <span className="text-sm font-extrabold text-[#12372A]">
-                  Total: {formatCurrencyBdt(order.subtotalBdt, lang)}
+                  {t('market.totalLabel')}: {formatCurrencyBdt(order.subtotalBdt, lang)}
                 </span>
 
                 {(order.status === 'pending' ||

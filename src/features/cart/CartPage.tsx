@@ -31,7 +31,7 @@ export function CartPage() {
       <div className="mx-auto max-w-3xl px-4 py-12 text-center">
         <div className="card-surface p-8">
           <h1 className="text-xl font-bold text-[#12372A]">{t('market.cartTitle')}</h1>
-          <p className="mt-2 text-sm text-[#4A534D]">Sign in to save items in your cart and place orders.</p>
+          <p className="mt-2 text-sm text-[#4A534D]">{t('market.signInToCart')}</p>
           <Link to="/login" state={{ from: '/cart' }} className="mt-4 inline-block">
             <Button>{t('nav.login')}</Button>
           </Link>

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { CommunityCategory, CommunityPost, UserProfile } from '../../types';
 import { validateCommunityImageFile } from '../../services/communityService';
-import { formatDate } from '../../utils/format';
+import { formatDate, formatDistrict, localizeSystemIdentity } from '../../utils/format';
 import { Button } from '../../components/ui/Button';
 import { Textarea } from '../../components/ui/FormFields';
 import { Modal } from '../../components/ui/Modal';
@@ -164,7 +164,10 @@ export function PostComposerModal({
     }
   };
 
-  const initials = user.name
+  const displayAuthorName = localizeSystemIdentity(user.name, lang);
+  const displayDistrict = formatDistrict(user.district, lang);
+
+  const initials = displayAuthorName
     .split(' ')
     .filter(Boolean)
     .slice(0, 2)
@@ -191,7 +194,7 @@ export function PostComposerModal({
                 {user.avatarUrl ? (
                   <img
                     src={user.avatarUrl}
-                    alt={user.name}
+                    alt={displayAuthorName}
                     className="h-11 w-11 rounded-full border border-[#E5E0D5] object-cover"
                   />
                 ) : (
@@ -201,12 +204,12 @@ export function PostComposerModal({
                 )}
                 <div>
                   <p data-no-autolocalize="true" className="text-sm font-extrabold text-[#12372A]">
-                    {user.name}
+                    {displayAuthorName}
                   </p>
                   <div className="flex flex-wrap items-center gap-1.5 text-xs text-[#555F59]">
                     <span className="inline-flex items-center gap-1">
                       <MapPin className="h-3 w-3 text-[#1F6B45]" aria-hidden="true" />
-                      {user.district || t('community.districtUnknown')}
+                      {displayDistrict || t('community.districtUnknown')}
                     </span>
                     <span>•</span>
                     <span>{formatDate(new Date().toISOString(), lang)}</span>

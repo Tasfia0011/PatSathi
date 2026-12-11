@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Flag } from 'lucide-react';
 import type { CommunityPost, CommunityReportReason } from '../../types';
+import { localizeSystemIdentity } from '../../utils/format';
 import { Button } from '../../components/ui/Button';
 import { Textarea } from '../../components/ui/FormFields';
 import { Modal } from '../../components/ui/Modal';
@@ -25,7 +26,8 @@ interface ReportPostModalProps {
 }
 
 export function ReportPostModal({ open, onClose, post, onSubmit }: ReportPostModalProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'bn' ? 'bn' : 'en';
   const [reason, setReason] = useState<CommunityReportReason>('inappropriate');
   const [details, setDetails] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -62,7 +64,7 @@ export function ReportPostModal({ open, onClose, post, onSubmit }: ReportPostMod
           data-no-autolocalize="true"
           className="rounded-xl border border-[#E5E0D5] bg-[#FBF9F4] p-3 text-xs text-[#313A34]"
         >
-          <p className="font-bold text-[#12372A]">{post.authorName}</p>
+          <p className="font-bold text-[#12372A]">{localizeSystemIdentity(post.authorName, lang)}</p>
           <p className="mt-1 line-clamp-2">{post.content}</p>
         </div>
 

@@ -3,7 +3,13 @@ import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { MapPin, Sparkles } from 'lucide-react';
 import type { Product, RawJuteBatch } from '../../types';
-import { formatCurrencyBdt } from '../../utils/format';
+import {
+  formatCurrencyBdt,
+  formatDistrict,
+  formatProductCategory,
+  formatVariety,
+  localizeSystemIdentity,
+} from '../../utils/format';
 import { DataLabel, StatusBadge } from './Badge';
 
 export function Card({
@@ -54,7 +60,7 @@ export function ProductCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col justify-between gap-2 p-4">
         <div>
           <span className="text-xs font-semibold uppercase tracking-wide text-[#1F6B45]">
-            {product.category}
+            {formatProductCategory(product.category, lang)}
           </span>
           <h3 className="mt-1 line-clamp-2 text-base font-bold text-[#12372A]">{title}</h3>
           <p className="mt-1 text-xs text-[#555F59]">{product.shopName}</p>
@@ -90,7 +96,7 @@ export function BatchCard({ batch }: { batch: RawJuteBatch }) {
           <div>
             <span className="text-xs font-semibold text-[#555F59]">{batch.batchCode}</span>
             <h3 className="text-lg font-bold text-[#12372A]">
-              {batch.variety} — {batch.quantity} {batch.unit}
+              {formatVariety(batch.variety, lang)} — {batch.quantity} {batch.unit}
             </h3>
           </div>
           <StatusBadge status={batch.status} />
@@ -107,10 +113,10 @@ export function BatchCard({ batch }: { batch: RawJuteBatch }) {
         <div className="flex flex-wrap items-center gap-2 text-xs text-[#434A45]">
           <span className="inline-flex items-center gap-1 font-medium">
             <MapPin className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />
-            {batch.district}
+            {formatDistrict(batch.district, lang)}
           </span>
           <span>•</span>
-          <span>{batch.farmerName}</span>
+          <span data-no-autolocalize="true">{localizeSystemIdentity(batch.farmerName, lang)}</span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">

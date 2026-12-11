@@ -27,6 +27,97 @@ export const JUTE_GRADES = [
   'Bangla White C (BWC)',
 ] as const;
 
+const DISTRICT_LABELS_BN: Record<string, string> = {
+  Faridpur: 'ফরিদপুর',
+  Jamalpur: 'জামালপুর',
+  Tangail: 'টাঙ্গাইল',
+  Kushtia: 'কুষ্টিয়া',
+  Sirajganj: 'সিরাজগঞ্জ',
+  Kishoreganj: 'কিশোরগঞ্জ',
+  Jashore: 'যশোর',
+  Madaripur: 'মাদারীপুর',
+  Rajbari: 'রাজবাড়ী',
+  Pabna: 'পাবনা',
+  Bogura: 'বগুড়া',
+  Rangpur: 'রংপুর',
+  Dhaka: 'ঢাকা',
+  Narayanganj: 'নারায়ণগঞ্জ',
+};
+
+const SYSTEM_IDENTITY_LABELS_BN: Record<string, string> = {
+  'patsathi farmer': 'পাটসাথী কৃষক',
+  'patshathi farmer': 'পাটসাথী কৃষক',
+  'patsathi user': 'পাটসাথী ব্যবহারকারী',
+  'patshathi user': 'পাটসাথী ব্যবহারকারী',
+  'patsathi member': 'পাটসাথী সদস্য',
+  'patshathi member': 'পাটসাথী সদস্য',
+  'patsathi admin': 'পাটসাথী অ্যাডমিন',
+  'patshathi admin': 'পাটসাথী অ্যাডমিন',
+  'patsathi editorial admin': 'পাটসাথী সম্পাদকীয় অ্যাডমিন',
+  'patshathi editorial admin': 'পাটসাথী সম্পাদকীয় অ্যাডমিন',
+  'patsathi expert': 'পাটসাথী বিশেষজ্ঞ',
+  'patshathi expert': 'পাটসাথী বিশেষজ্ঞ',
+  'patsathi jute guide': 'পাটসাথী পাট নির্দেশিকা',
+  'patshathi jute guide': 'পাটসাথী পাট নির্দেশিকা',
+  'patsathi buyer': 'পাটসাথী ক্রেতা',
+  'patshathi buyer': 'পাটসাথী ক্রেতা',
+  'patsathi seller': 'পাটসাথী বিক্রেতা',
+  'patshathi seller': 'পাটসাথী বিক্রেতা',
+  'patsathi trader': 'পাটসাথী ব্যবসায়ী',
+  'patshathi trader': 'পাটসাথী ব্যবসায়ী',
+  'patsathi platform': 'পাটসাথী প্ল্যাটফর্ম',
+  'patshathi platform': 'পাটসাথী প্ল্যাটফর্ম',
+  'anonymous farmer': 'নামহীন কৃষক',
+};
+
+const VARIETY_LABELS_BN: Record<string, string> = {
+  Tossa: 'তোষা',
+  'White/Deshi': 'সাদা/দেশি',
+};
+
+const PRODUCT_CATEGORY_LABELS_BN: Record<string, string> = {
+  Fashion: 'ফ্যাশন',
+  'Home Décor': 'গৃহসজ্জা',
+  Furniture: 'আসবাবপত্র',
+  Packaging: 'প্যাকেজিং',
+  Lifestyle: 'জীবনধারা',
+  Innovative: 'উদ্ভাবনী',
+};
+
+export function formatDistrict(district: string | undefined | null, lang: LanguageCode): string {
+  if (!district) return '';
+  if (lang === 'bn') {
+    return DISTRICT_LABELS_BN[district.trim()] ?? district;
+  }
+  return district;
+}
+
+export function localizeSystemIdentity(name: string | undefined | null, lang: LanguageCode): string {
+  const clean = (name ?? '').trim();
+  if (!clean) {
+    return lang === 'bn' ? 'পাটসাথী কৃষক' : 'PatSathi Farmer';
+  }
+  if (lang === 'bn') {
+    const mapped = SYSTEM_IDENTITY_LABELS_BN[clean.toLowerCase()];
+    if (mapped) return mapped;
+  }
+  return clean;
+}
+
+export function formatVariety(variety: string, lang: LanguageCode): string {
+  if (lang === 'bn') {
+    return VARIETY_LABELS_BN[variety] ?? variety;
+  }
+  return variety;
+}
+
+export function formatProductCategory(category: string, lang: LanguageCode): string {
+  if (lang === 'bn') {
+    return PRODUCT_CATEGORY_LABELS_BN[category] ?? category;
+  }
+  return category;
+}
+
 export function formatCurrencyBdt(amount: number, lang: LanguageCode): string {
   const locale = lang === 'bn' ? 'bn-BD' : 'en-BD';
   const formatted = new Intl.NumberFormat(locale, {
