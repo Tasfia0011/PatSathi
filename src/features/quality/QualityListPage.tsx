@@ -22,7 +22,7 @@ import {
   ErrorState,
   Skeleton,
 } from "../../components/ui/DataStates";
-import { formatDate } from "../../utils/format";
+import { formatDate, formatDistrict, formatVariety } from "../../utils/format";
 import type { QualitySample } from "../../types";
 
 export function QualityListPage() {
@@ -121,7 +121,7 @@ export function QualityListPage() {
                       {sample.sampleCode}
                     </p>
                     <h2 className="mt-0.5 text-lg font-extrabold text-[#12372A]">
-                      {sample.variety} — {sample.district}
+                      {formatVariety(sample.variety, lang)} — {formatDistrict(sample.district, lang)}
                     </h2>
                   </div>
                   <StatusBadge status={sample.status} />
@@ -137,7 +137,7 @@ export function QualityListPage() {
 
                 <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#F0ECE1] pt-3 text-xs">
                   <span className="text-[#555F59]">
-                    Harvest: {formatDate(sample.harvestDate, lang)}
+                    {t("quality.harvestLabel")}: {formatDate(sample.harvestDate, lang)}
                   </span>
                   {sample.expertReview ? (
                     <span className="inline-flex items-center gap-1 font-bold text-[#1F6B45]">
@@ -150,13 +150,13 @@ export function QualityListPage() {
                         className="h-3.5 w-3.5 text-[#1F6B45]"
                         aria-hidden="true"
                       />
-                      AI Screening Ready
+                      {t("quality.aiScreeningReady")}
                     </span>
                   ) : sample.predictionMode === "simulated_demo" ? (
                     <DataLabel type="Simulated" />
                   ) : (
                     <span className="font-medium text-[#8A5300]">
-                      Awaiting grader
+                      {t("quality.awaitingGrader")}
                     </span>
                   )}
                 </div>
@@ -174,11 +174,10 @@ export function QualityListPage() {
                 />
                 <div>
                   <h2 className="text-xl font-extrabold text-[#12372A]">
-                    Quality History Across Harvests
+                    {t("quality.historyTitle")}
                   </h2>
                   <p className="text-xs text-[#555F59]">
-                    Track previous assessments and compare how fibre quality
-                    observations evolve across harvests.
+                    {t("quality.historySubtitle")}
                   </p>
                 </div>
               </div>
@@ -187,7 +186,7 @@ export function QualityListPage() {
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="card-surface p-4">
                 <p className="text-xs font-semibold text-[#555F59]">
-                  Total Harvest Assessments
+                  {t("quality.totalAssessments")}
                 </p>
                 <p className="mt-1 text-2xl font-extrabold text-[#12372A]">
                   {samples.length}
@@ -195,7 +194,7 @@ export function QualityListPage() {
               </div>
               <div className="card-surface p-4">
                 <p className="text-xs font-semibold text-[#555F59]">
-                  Professional Grader Verified
+                  {t("quality.graderVerifiedCount")}
                 </p>
                 <p className="mt-1 text-2xl font-extrabold text-[#1F6B45]">
                   {verifiedCount}
@@ -203,7 +202,7 @@ export function QualityListPage() {
               </div>
               <div className="card-surface p-4">
                 <p className="text-xs font-semibold text-[#555F59]">
-                  Average Moisture Across Harvests
+                  {t("quality.avgMoisture")}
                 </p>
                 <p className="mt-1 text-2xl font-extrabold text-[#12372A]">
                   {avgMoisture === "—" ? "—" : `${avgMoisture}%`}
@@ -216,7 +215,7 @@ export function QualityListPage() {
             ) && (
               <div className="card-surface p-5">
                 <h3 className="mb-3 text-sm font-extrabold text-[#12372A]">
-                  Moisture (%) & Strength (g/tex) Trend Across Harvests
+                  {t("quality.trendTitle")}
                 </h3>
                 <div className="h-60 w-full">
                   <ResponsiveContainer width="100%" height="100%">
@@ -253,21 +252,21 @@ export function QualityListPage() {
               columns={[
                 {
                   key: "harvest",
-                  header: "Harvest & Sample",
+                  header: t("quality.colHarvest"),
                   render: (s) => (
                     <Link to={`/quality/${s.id}`} className="hover:underline">
                       <strong className="text-[#12372A]">
                         {formatDate(s.harvestDate, lang)}
                       </strong>
                       <p className="text-xs text-[#555F59]">
-                        {s.sampleCode} • {s.variety} ({s.district})
+                        {s.sampleCode} • {formatVariety(s.variety, lang)} ({formatDistrict(s.district, lang)})
                       </p>
                     </Link>
                   ),
                 },
                 {
                   key: "metrics",
-                  header: "Moisture / Strength",
+                  header: t("quality.colMetrics"),
                   render: (s) => {
                     const m =
                       s.expertReview?.confirmedMeasurements ??
@@ -279,15 +278,15 @@ export function QualityListPage() {
                 },
                 {
                   key: "ai",
-                  header: "AI Visual Observation",
+                  header: t("quality.colAi"),
                   render: (s) =>
                     s.aiVisualObservations
                       ? `${s.aiVisualObservations.colourConsistency} • ${s.aiVisualObservations.fibreUniformity}`
-                      : (s.predictedGrade ?? "Not run"),
+                      : (s.predictedGrade ?? t("quality.notRun")),
                 },
                 {
                   key: "grader",
-                  header: "Professional Grade",
+                  header: t("quality.colGrader"),
                   render: (s) =>
                     s.expertReview ? (
                       <strong className="text-[#1F6B45]">
@@ -295,13 +294,13 @@ export function QualityListPage() {
                       </strong>
                     ) : (
                       <span className="text-xs text-[#555F59]">
-                        Pending review
+                        {t("quality.pendingReview")}
                       </span>
                     ),
                 },
                 {
                   key: "status",
-                  header: "Status",
+                  header: t("quality.colStatus"),
                   render: (s) => <StatusBadge status={s.status} />,
                 },
               ]}

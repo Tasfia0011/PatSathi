@@ -7,7 +7,8 @@ import { CheckCircle2, Lightbulb, Plus, ShieldCheck, TrendingUp, Truck } from 'l
 import { useAuth } from '../../app/AuthContext';
 import { tradingService } from '../../services/tradingService';
 import { adminService } from '../../services/adminService';
-import { JUTE_DISTRICTS, JUTE_GRADES, formatCurrencyBdt } from '../../utils/format';
+import { JUTE_DISTRICTS, JUTE_GRADES, formatCurrencyBdt, formatDistrict, formatVariety } from '../../utils/format';
+import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { BatchCard } from '../../components/ui/Cards';
 import { Select } from '../../components/ui/FormFields';
 import { Button } from '../../components/ui/Button';
@@ -70,7 +71,8 @@ export function TradingListPage() {
         ];
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 px-4 py-8">
+    <DashboardLayout showHeroBanner={false} hidePageHeader>
+      <div className="space-y-6">
       {/* Top Soft-Sage Banner */}
       <div className="relative overflow-hidden rounded-2xl border border-[#1F6B45]/20 bg-gradient-to-r from-[#E3F1E8] via-[#EDF6EF] to-[#F6EBD3]/75 p-6 shadow-xs">
         <img
@@ -213,7 +215,7 @@ export function TradingListPage() {
           <option value="All">{t('common.all')}</option>
           {JUTE_DISTRICTS.map((d) => (
             <option key={d} value={d}>
-              {d}
+              {formatDistrict(d, lang)}
             </option>
           ))}
         </Select>
@@ -224,8 +226,8 @@ export function TradingListPage() {
           onChange={(e) => setVariety(e.target.value as JuteVariety | 'All')}
         >
           <option value="All">{t('common.all')}</option>
-          <option value="Tossa">Tossa</option>
-          <option value="White/Deshi">White/Deshi</option>
+          <option value="Tossa">{formatVariety('Tossa', lang)}</option>
+          <option value="White/Deshi">{formatVariety('White/Deshi', lang)}</option>
         </Select>
 
         <Select
@@ -305,6 +307,7 @@ export function TradingListPage() {
           </Link>
         </div>
       </div>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

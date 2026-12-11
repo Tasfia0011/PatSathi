@@ -10,7 +10,13 @@ import {
   YAxis,
 } from "recharts";
 import { adminService } from "../../services/adminService";
-import { formatCurrencyBdt, formatDate } from "../../utils/format";
+import { DashboardLayout } from "../../components/layout/DashboardLayout";
+import {
+  formatCurrencyBdt,
+  formatDate,
+  formatDistrict,
+  formatVariety,
+} from "../../utils/format";
 import { DataLabel } from "../../components/ui/Badge";
 import { ResponsiveTable } from "../../components/ui/ResponsiveTable";
 import {
@@ -49,29 +55,30 @@ export function MarketInsightsPage() {
       return acc;
     }, {}),
   ).map((d) => ({
-    district: d.district,
+    district: formatDistrict(d.district, lang),
     avgPrice: Math.round(d.price / d.count),
   }));
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
-      <div className="mb-6">
-        <h1 className="text-2xl font-extrabold text-[#12372A] sm:text-3xl">
-          {t("insights.title")}
-        </h1>
-        <p className="mt-1 text-sm text-[#4A534D]">{t("insights.subtitle")}</p>
-      </div>
+    <DashboardLayout showHeroBanner={false} hidePageHeader>
+      <div className="space-y-6">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[#12372A] sm:text-3xl">
+            {t("insights.title")}
+          </h1>
+          <p className="mt-1 text-sm text-[#4A534D]">{t("insights.subtitle")}</p>
+        </div>
 
-      {isLoading ? (
-        <Skeleton rows={3} />
-      ) : isError ? (
-        <ErrorState onRetry={() => void refetch()} />
-      ) : prices.length === 0 ? (
-        <EmptyState
-          title="No regional price records available"
-          description="Prices appear here only when verified or indicative market logs are published."
-        />
-      ) : (
+        {isLoading ? (
+          <Skeleton rows={3} />
+        ) : isError ? (
+          <ErrorState onRetry={() => void refetch()} />
+        ) : prices.length === 0 ? (
+          <EmptyState
+            title={t("insights.noRecordsTitle")}
+            description={t("insights.noRecordsDesc")}
+          />
+        ) : (
         <div className="space-y-6">
           <div className="card-surface p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -108,12 +115,12 @@ export function MarketInsightsPage() {
                 {
                   key: "district",
                   header: t("insights.district"),
-                  render: (p) => <strong>{p.district}</strong>,
+                  render: (p) => <strong>{formatDistrict(p.district, lang)}</strong>,
                 },
                 {
                   key: "variety",
                   header: t("insights.variety"),
-                  render: (p) => `${p.variety} (${p.grade})`,
+                  render: (p) => `${formatVariety(p.variety, lang)} (${p.grade})`,
                 },
                 {
                   key: "price",
@@ -149,6 +156,7 @@ export function MarketInsightsPage() {
           </div>
         </div>
       )}
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

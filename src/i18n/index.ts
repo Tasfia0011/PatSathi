@@ -5,7 +5,16 @@ import bn from './bn.json';
 
 const STORAGE_KEY = 'patshathi_lang';
 
-function getSavedLanguage(): 'en' | 'bn' {
+export function hasSavedLanguage(): boolean {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    return saved === 'bn' || saved === 'en';
+  } catch {
+    return false;
+  }
+}
+
+export function getSavedLanguage(): 'en' | 'bn' {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved === 'bn' || saved === 'en') return saved;
@@ -33,7 +42,9 @@ i18n.use(initReactI18next).init({
 });
 
 export function setAppLanguage(lang: 'en' | 'bn') {
-  i18n.changeLanguage(lang);
+  if (i18n.language !== lang) {
+    void i18n.changeLanguage(lang);
+  }
   try {
     localStorage.setItem(STORAGE_KEY, lang);
   } catch {
@@ -42,6 +53,19 @@ export function setAppLanguage(lang: 'en' | 'bn') {
   if (typeof document !== 'undefined') {
     document.documentElement.lang = lang;
   }
+}
+
+// Keep language synchronized across browser tabs without reverting to English.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event) => {
+    if (event.key !== STORAGE_KEY) return;
+    if (event.newValue === 'bn' || event.newValue === 'en') {
+      if (i18n.language !== event.newValue) {
+        void i18n.changeLanguage(event.newValue);
+      }
+      document.documentElement.lang = event.newValue;
+    }
+  });
 }
 
 export default i18n;

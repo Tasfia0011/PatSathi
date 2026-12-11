@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { authService } from '../../services/authService';
-import { JUTE_DISTRICTS } from '../../utils/format';
+import { formatDistrict, JUTE_DISTRICTS } from '../../utils/format';
 import { Button } from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/FormFields';
 import { useToast } from '../../components/ui/Toast';
@@ -83,16 +83,18 @@ export function AuthCallbackPage() {
     }
   };
 
+  const lang: LanguageCode = i18n.language === 'bn' ? 'bn' : 'en';
+
   if (status === 'loading') {
     return (
       <div className="mx-auto max-w-md px-4 py-16 text-center">
         <div className="card-surface p-8">
           <div className="mx-auto h-10 w-10 animate-spin rounded-full border-4 border-[#1F6B45] border-t-transparent" />
           <h1 className="mt-4 text-lg font-extrabold text-[#12372A]">
-            Completing Google Sign-In...
+            {t('auth.completingGoogle')}
           </h1>
           <p className="mt-1 text-sm text-[#4A534D]">
-            Verifying and saving your account with PatShathi.
+            {t('auth.verifyingAccount')}
           </p>
         </div>
       </div>
@@ -103,10 +105,10 @@ export function AuthCallbackPage() {
     return (
       <div className="mx-auto max-w-md px-4 py-16">
         <div className="card-surface space-y-4 p-6">
-          <h1 className="text-xl font-extrabold text-[#B3261E]">Google Sign-In Failed</h1>
+          <h1 className="text-xl font-extrabold text-[#B3261E]">{t('auth.googleSignInFailed')}</h1>
           <p className="rounded-xl bg-[#FDECEC] p-3 text-sm text-[#B3261E]">{errorMsg}</p>
           <Button onClick={() => navigate('/login', { replace: true })} className="w-full">
-            Back to {t('nav.login')}
+            {t('auth.backToLogin')}
           </Button>
         </div>
       </div>
@@ -126,10 +128,10 @@ export function AuthCallbackPage() {
           )}
           <div>
             <h1 className="text-xl font-extrabold text-[#12372A]">
-              Complete Your PatShathi Profile
+              {t('auth.completeProfileTitle')}
             </h1>
             <p className="text-xs text-[#4A534D]">
-              Google account <strong>{profile?.email}</strong> will be saved for future one-click sign-in.
+              {t('auth.completeProfileSubtitle', { email: profile?.email ?? '' })}
             </p>
           </div>
         </div>
@@ -163,7 +165,7 @@ export function AuthCallbackPage() {
             >
               {JUTE_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {formatDistrict(d, lang)}
                 </option>
               ))}
             </Select>
@@ -183,7 +185,7 @@ export function AuthCallbackPage() {
           )}
 
           <Button type="submit" loading={saving} className="w-full">
-            Save Account & Continue
+            {t('auth.saveAccountContinue')}
           </Button>
         </form>
       </div>

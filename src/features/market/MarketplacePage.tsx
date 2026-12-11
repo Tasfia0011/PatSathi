@@ -4,6 +4,8 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { Search } from 'lucide-react';
 import { productsService } from '../../services/marketService';
+import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { formatProductCategory } from '../../utils/format';
 import { ProductCard } from '../../components/ui/Cards';
 import { Input, Select } from '../../components/ui/FormFields';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/DataStates';
@@ -20,7 +22,8 @@ const CATEGORIES: Array<ProductCategory | 'All'> = [
 ];
 
 export function MarketplacePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const lang = i18n.language === 'bn' ? 'bn' : 'en';
   const [searchParams] = useSearchParams();
 
   const [search, setSearch] = useState('');
@@ -44,7 +47,8 @@ export function MarketplacePage() {
   });
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <DashboardLayout showHeroBanner={false} hidePageHeader>
+      <div>
       <div className="mb-6">
         <h1 className="text-2xl font-extrabold text-[#12372A] sm:text-3xl">
           {t('market.title')}
@@ -66,12 +70,12 @@ export function MarketplacePage() {
           <Input
             label={t('market.priceFilter')}
             type="number"
-            placeholder="e.g. 2000"
+            placeholder={t('market.pricePlaceholder')}
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
           />
           <Select
-            label="Sort"
+            label={t('market.sortLabel')}
             value={sort}
             onChange={(e) => setSort(e.target.value as typeof sort)}
           >
@@ -93,7 +97,7 @@ export function MarketplacePage() {
                   : 'border-[#CFC9BA] bg-white text-[#12372A] hover:bg-[#E3F1E8]'
               }`}
             >
-              {cat === 'All' ? t('common.all') : cat}
+              {cat === 'All' ? t('common.all') : formatProductCategory(cat, lang)}
             </button>
           ))}
 
@@ -129,8 +133,8 @@ export function MarketplacePage() {
         <ErrorState onRetry={() => void refetch()} />
       ) : products.length === 0 ? (
         <EmptyState
-          title="No matching products"
-          description="Try clearing filters or searching another jute product category."
+          title={t('market.noMatchingTitle')}
+          description={t('market.noMatchingDesc')}
           action={
             <button
               type="button"
@@ -144,7 +148,7 @@ export function MarketplacePage() {
               className="inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[#1F6B45] px-4 text-sm font-semibold text-white"
             >
               <Search className="h-4 w-4" />
-              Reset filters
+              {t('market.resetFilters')}
             </button>
           }
         />
@@ -155,6 +159,7 @@ export function MarketplacePage() {
           ))}
         </div>
       )}
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

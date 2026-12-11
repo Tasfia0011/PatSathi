@@ -14,7 +14,7 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import type { CommunityCategory, CommunityComment, CommunityPost, UserProfile } from '../../types';
-import { formatDate } from '../../utils/format';
+import { formatDate, formatDistrict, localizeSystemIdentity } from '../../utils/format';
 import { Button } from '../../components/ui/Button';
 
 const CATEGORY_META: Record<
@@ -94,6 +94,8 @@ export function PostCard({
   const [submittingComment, setSubmittingComment] = useState(false);
 
   const isOwner = post.authorId === currentUser.id;
+  const authorDisplayName = localizeSystemIdentity(post.authorName, lang);
+  const authorDisplayDistrict = formatDistrict(post.authorDistrict, lang);
   const catMeta = CATEGORY_META[post.category] ?? CATEGORY_META.cultivation;
   const CategoryIcon = catMeta.icon;
   const wasEdited =
@@ -126,11 +128,11 @@ export function PostCard({
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Avatar name={post.authorName} avatarUrl={post.authorAvatarUrl} />
+          <Avatar name={authorDisplayName} avatarUrl={post.authorAvatarUrl} />
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h2 data-no-autolocalize="true" className="truncate text-base font-extrabold text-[#12372A]">
-                {post.authorName}
+                {authorDisplayName}
               </h2>
               {post.authorRole && (
                 <span className="rounded-full bg-[#FBF9F4] px-2 py-0.5 text-[11px] font-semibold text-[#4A534D] border border-[#E5E0D5]">
@@ -141,7 +143,7 @@ export function PostCard({
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-[#555F59]">
               <span className="inline-flex items-center gap-1 font-semibold text-[#1F6B45]">
                 <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                {post.authorDistrict || t('community.districtUnknown')}
+                {authorDisplayDistrict || t('community.districtUnknown')}
               </span>
               <span aria-hidden="true">•</span>
               <time dateTime={post.createdAt}>{formatDate(post.createdAt, lang)}</time>
@@ -175,7 +177,7 @@ export function PostCard({
         <div className="overflow-hidden rounded-xl border border-[#E5E0D5] bg-[#FBF9F4]">
           <img
             src={post.imageUrl}
-            alt={`${post.authorName} — ${t(`community.categories.${post.category}`)}`}
+            alt={`${authorDisplayName} — ${t(`community.categories.${post.category}`)}`}
             loading="lazy"
             className="max-h-96 w-full object-cover"
           />
@@ -270,6 +272,8 @@ export function PostCard({
             <div className="space-y-2.5">
               {post.comments.map((comment) => {
                 const canDeleteComment = comment.authorId === currentUser.id;
+                const commentAuthorDisplayName = localizeSystemIdentity(comment.authorName, lang);
+                const commentAuthorDisplayDistrict = formatDistrict(comment.authorDistrict, lang);
                 return (
                   <div
                     key={comment.id}
@@ -278,13 +282,13 @@ export function PostCard({
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-1.5 text-xs">
                         <span data-no-autolocalize="true" className="font-extrabold text-[#12372A]">
-                          {comment.authorName}
+                          {commentAuthorDisplayName}
                         </span>
-                        {comment.authorDistrict && (
+                        {commentAuthorDisplayDistrict && (
                           <>
                             <span className="text-[#555F59]">•</span>
                             <span data-no-autolocalize="true" className="font-semibold text-[#1F6B45]">
-                              {comment.authorDistrict}
+                              {commentAuthorDisplayDistrict}
                             </span>
                           </>
                         )}

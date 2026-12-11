@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { Camera, Trash2, Upload } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { storageService } from '../../services/storageService';
 
 export interface UploadedImageItem {
@@ -24,6 +25,7 @@ export function ImageUploader({
   maxImages?: number;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const { t } = useTranslation();
   const [error, setError] = useState<string | null>(null);
   const [progress, setProgress] = useState<number | null>(null);
 
@@ -33,7 +35,7 @@ export function ImageUploader({
 
     const remaining = maxImages - images.length;
     if (remaining <= 0) {
-      setError(`Maximum ${maxImages} images allowed.`);
+      setError(t('upload.maxLimit', { max: maxImages }));
       return;
     }
 
@@ -43,11 +45,11 @@ export function ImageUploader({
     for (let i = 0; i < picked.length; i++) {
       const file = picked[i];
       if (!ALLOWED_TYPES.includes(file.type)) {
-        setError('Only JPG, PNG, or WebP images are supported.');
+        setError(t('upload.invalidType'));
         continue;
       }
       if (file.size > MAX_BYTES) {
-        setError('Each image must be 5 MB or smaller.');
+        setError(t('upload.tooLarge'));
         continue;
       }
       setProgress(Math.round(((i + 0.5) / picked.length) * 100));
@@ -77,7 +79,7 @@ export function ImageUploader({
           className="flex min-h-[44px] items-center gap-2 rounded-[10px] border-2 border-dashed border-[#1F6B45]/50 bg-[#E3F1E8]/50 px-4 py-2.5 text-sm font-semibold text-[#12372A] hover:bg-[#E3F1E8]"
         >
           <Upload className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
-          <span>Choose JPG, PNG, WebP (max 5 MB)</span>
+          <span>{t('upload.chooseButton')}</span>
         </button>
 
         <button
@@ -91,7 +93,7 @@ export function ImageUploader({
           className="flex min-h-[44px] items-center gap-2 rounded-[10px] border border-[#CFC9BA] bg-white px-4 py-2.5 text-sm font-semibold text-[#12372A] hover:bg-[#F6EBD3]/50"
         >
           <Camera className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
-          <span>Camera</span>
+          <span>{t('upload.camera')}</span>
         </button>
       </div>
 

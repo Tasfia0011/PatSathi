@@ -3,6 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import { BookOpen, CheckCircle2, HelpCircle, MessageSquarePlus } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
+import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { adminService } from '../../services/adminService';
 import { Skeleton, ErrorState, EmptyState } from '../../components/ui/DataStates';
 import { DataLabel, StatusBadge } from '../../components/ui/Badge';
@@ -125,7 +126,8 @@ export function GuidesPage() {
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8">
+    <DashboardLayout showHeroBanner={false} hidePageHeader>
+      <div>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-extrabold text-[#12372A] sm:text-3xl">
@@ -443,6 +445,7 @@ export function GuidesPage() {
           <GeminiHelpChat compact />
         </aside>
       </div>
-    </div>
+      </div>
+    </DashboardLayout>
   );
 }

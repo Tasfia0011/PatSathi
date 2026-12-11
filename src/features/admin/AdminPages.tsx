@@ -6,7 +6,13 @@ import { useAuth } from '../../app/AuthContext';
 import { adminService } from '../../services/adminService';
 import { communityService } from '../../services/communityService';
 import { productsService } from '../../services/marketService';
-import { JUTE_DISTRICTS, formatCurrencyBdt, formatDate } from '../../utils/format';
+import {
+  JUTE_DISTRICTS,
+  formatCurrencyBdt,
+  formatDate,
+  formatDistrict,
+  localizeSystemIdentity,
+} from '../../utils/format';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Button } from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/FormFields';
@@ -672,8 +678,11 @@ export function AdminCommunityPage() {
                     {t(`community.report.reasons.${report.reason}`)}
                   </p>
                   <p className="mt-0.5 text-xs text-[#555F59]">
-                    {t('community.adminModeration.reportedBy')}: {report.reporterName} •{' '}
-                    {formatDate(report.createdAt, lang)}
+                    {t('community.adminModeration.reportedBy')}:{' '}
+                    <span data-no-autolocalize="true">
+                      {localizeSystemIdentity(report.reporterName, lang)}
+                    </span>{' '}
+                    • {formatDate(report.createdAt, lang)}
                   </p>
                 </div>
                 {report.status === 'open' ? (
@@ -706,9 +715,14 @@ export function AdminCommunityPage() {
               <div className="rounded-xl border border-[#E5E0D5] bg-[#FBF9F4] p-3.5 space-y-2">
                 <p className="text-xs font-bold text-[#12372A]">
                   {t('community.adminModeration.postAuthor')}:{' '}
-                  <span data-no-autolocalize="true">{report.postAuthorName}</span>
+                  <span data-no-autolocalize="true">
+                    {localizeSystemIdentity(report.postAuthorName, lang)}
+                  </span>
                   {report.postAuthorDistrict ? (
-                    <span data-no-autolocalize="true"> ({report.postAuthorDistrict})</span>
+                    <span data-no-autolocalize="true">
+                      {' '}
+                      ({formatDistrict(report.postAuthorDistrict, lang)})
+                    </span>
                   ) : (
                     ''
                   )}

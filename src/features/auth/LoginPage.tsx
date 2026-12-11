@@ -157,13 +157,13 @@ export function LoginPage() {
                 className="flex min-h-[46px] w-full items-center justify-center gap-3 rounded-xl border border-[#CFC9BA] bg-white px-4 py-2.5 text-sm font-bold text-[#12372A] shadow-sm transition-colors hover:bg-[#FBF9F4] disabled:opacity-60"
               >
                 <GoogleIcon />
-                <span>{googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}</span>
+                <span>{googleLoading ? t('auth.redirectingGoogle') : t('auth.orGoogle')}</span>
               </button>
 
               <div className="my-5 flex items-center gap-3">
                 <div className="h-px flex-1 bg-[#E5E0D5]" />
                 <span className="text-xs font-semibold uppercase tracking-wide text-[#555F59]">
-                  or sign in with email
+                  {t('auth.orEmail')}
                 </span>
                 <div className="h-px flex-1 bg-[#E5E0D5]" />
               </div>
@@ -230,7 +230,7 @@ export function LoginPage() {
           <div>
             <h2 className="text-base font-extrabold text-[#12372A]">{t('auth.demoAccounts')}</h2>
             <p className="mt-1 text-xs text-[#4A534D]">
-              One-click sign in (password: <code className="font-bold">demo123</code>) — persists across refreshes in Supabase.
+              {t('auth.demoHint')}
             </p>
             <div className="mt-3 space-y-2">
               {demoAccounts.map((acc) => (
@@ -251,15 +251,15 @@ export function LoginPage() {
             <div className="space-y-3 border-t border-[#C8962E]/30 pt-4">
               <div className="flex items-center gap-2 text-[#12372A]">
                 <ShieldCheck className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
-                <h3 className="text-sm font-extrabold">Supabase Cloud Auth Connected</h3>
+                <h3 className="text-sm font-extrabold">{t('auth.cloudConnectedTitle')}</h3>
               </div>
               <p className="text-xs leading-relaxed text-[#4A534D]">
-                Every sign-in, quality sample, batch, waste log, and order is saved directly to Supabase.
+                {t('auth.cloudConnectedDesc')}
               </p>
               <ul className="space-y-1.5 text-xs text-[#313A34]">
                 <li className="flex items-start gap-2">
                   <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1F6B45]" />
-                  <span>Google & email accounts persist across page reloads.</span>
+                  <span>{t('auth.cloudConnectedBullet')}</span>
                 </li>
               </ul>
             </div>

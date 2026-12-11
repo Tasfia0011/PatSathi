@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
-import { JUTE_DISTRICTS } from '../../utils/format';
+import { formatDistrict, JUTE_DISTRICTS } from '../../utils/format';
 import { Button } from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/FormFields';
 import { useToast } from '../../components/ui/Toast';
@@ -136,7 +136,7 @@ export function SignupPage() {
         {isSupabaseConfigured && (
           <div className="mt-5 rounded-2xl border border-[#1F6B45]/25 bg-[#E3F1E8]/45 p-4">
             <p className="mb-3 text-xs font-semibold text-[#12372A]">
-              Choose your role and district below, then sign up instantly with Google (saved for future sign-ins):
+              {t('auth.signupGoogleHint')}
             </p>
             <button
               type="button"
@@ -145,7 +145,7 @@ export function SignupPage() {
               className="flex min-h-[46px] w-full items-center justify-center gap-3 rounded-xl border border-[#CFC9BA] bg-white px-4 py-2.5 text-sm font-bold text-[#12372A] shadow-sm transition-colors hover:bg-[#FBF9F4] disabled:opacity-60"
             >
               <GoogleIcon />
-              <span>{googleLoading ? 'Redirecting to Google...' : 'Sign up with Google'}</span>
+              <span>{googleLoading ? t('auth.redirectingGoogle') : t('auth.signupGoogle')}</span>
             </button>
             {googleConfigHelp && (
               <div className="mt-3 rounded-xl border border-[#C8962E]/50 bg-[#F6EBD3]/75 p-3 text-xs text-[#12372A]">
@@ -189,7 +189,7 @@ export function SignupPage() {
             >
               {JUTE_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {formatDistrict(d, i18n.language === 'bn' ? 'bn' : 'en')}
                 </option>
               ))}
             </Select>
@@ -205,7 +205,7 @@ export function SignupPage() {
           <div className="my-2 flex items-center gap-3">
             <div className="h-px flex-1 bg-[#E5E0D5]" />
             <span className="text-xs font-semibold uppercase tracking-wide text-[#555F59]">
-              or register with email
+              {t('auth.orRegisterEmail')}
             </span>
             <div className="h-px flex-1 bg-[#E5E0D5]" />
           </div>

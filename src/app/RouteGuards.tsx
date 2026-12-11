@@ -1,6 +1,7 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { ShieldAlert } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from './AuthContext';
 import type { UserRole } from '../types';
 import { Button } from '../components/ui/Button';
@@ -35,6 +36,7 @@ export function RequireRole({
   children: React.ReactNode;
 }) {
   const { user, loading } = useAuth();
+  const { t } = useTranslation();
   const location = useLocation();
 
   if (loading) {
@@ -59,20 +61,20 @@ export function RequireRole({
           <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#FDECEC] text-[#B3261E]">
             <ShieldAlert className="h-6 w-6" aria-hidden="true" />
           </div>
-          <h1 className="text-xl font-bold text-[#12372A]">Access restricted</h1>
+          <h1 className="text-xl font-bold text-[#12372A]">{t('auth.accessRestrictedTitle')}</h1>
           <p className="mt-2 text-sm text-[#434A45]">
             {requireApprovedSeller && user.sellerStatus !== 'approved'
-              ? 'This area is reserved for approved PatShathi sellers.'
-              : 'Your current account role does not have permission to open this screen.'}
+              ? t('auth.accessRestrictedSeller')
+              : t('auth.accessRestrictedRole')}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             {requireApprovedSeller && user.sellerStatus !== 'approved' && (
               <a href="/seller/apply">
-                <Button>Apply as Seller</Button>
+                <Button>{t('nav.sellerApply')}</Button>
               </a>
             )}
             <a href="/dashboard">
-              <Button variant="ghost">Back to Dashboard</Button>
+              <Button variant="ghost">{t('auth.backToDashboard')}</Button>
             </a>
           </div>
         </div>

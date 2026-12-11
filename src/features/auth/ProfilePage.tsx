@@ -5,8 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../app/AuthContext';
 import { authService } from '../../services/authService';
 import { isSupabaseConfigured } from '../../services/supabaseClient';
-import { setAppLanguage } from '../../i18n';
-import { JUTE_DISTRICTS, formatDate } from '../../utils/format';
+import { JUTE_DISTRICTS, formatDate, formatDistrict } from '../../utils/format';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { Button } from '../../components/ui/Button';
 import { Input, Select } from '../../components/ui/FormFields';
@@ -24,10 +23,11 @@ interface ProfileForm {
 }
 
 export function ProfilePage() {
-  const { user, refreshProfile } = useAuth();
+  const { user, refreshProfile, setLanguage } = useAuth();
   const { t, i18n } = useTranslation();
   const { showToast } = useToast();
   const [linkingGoogle, setLinkingGoogle] = useState(false);
+  const lang = (i18n.language === 'bn' ? 'bn' : 'en') as LanguageCode;
 
   const { data: linkedAccounts = [] } = useQuery({
     queryKey: ['linked-auth-accounts', user?.id],
@@ -44,7 +44,7 @@ export function ProfilePage() {
       name: user?.name ?? '',
       phone: user?.phone ?? '',
       district: user?.district ?? 'Faridpur',
-      preferredLanguage: (user?.preferredLanguage ?? (i18n.language === 'bn' ? 'bn' : 'en')) as LanguageCode,
+      preferredLanguage: (user?.preferredLanguage ?? lang) as LanguageCode,
       credentials: user?.credentials ?? '',
     },
   });
@@ -55,9 +55,9 @@ export function ProfilePage() {
 
   const onSubmit = async (values: ProfileForm) => {
     await authService.updateProfile(user.id, values);
-    setAppLanguage(values.preferredLanguage);
+    await setLanguage(values.preferredLanguage);
     await refreshProfile();
-    showToast('Profile and language preferences saved');
+    showToast(t('profile.savedToast'));
   };
 
   const handleLinkGoogle = async () => {
@@ -66,7 +66,7 @@ export function ProfilePage() {
       await authService.linkGoogleAccount();
     } catch (err) {
       setLinkingGoogle(false);
-      showToast(err instanceof Error ? err.message : 'Unable to link Google account', 'error');
+      showToast(err instanceof Error ? err.message : t('profile.linkGoogleError'), 'error');
     }
   };
 
@@ -82,10 +82,13 @@ export function ProfilePage() {
                 className="h-11 w-11 rounded-full border border-[#E5E0D5] object-cover"
               />
             )}
-            <span className="text-sm font-semibold text-[#555F59]">Role:</span>
+            <span className="text-sm font-semibold text-[#555F59]">{t('profile.roleLabel')}:</span>
             <StatusBadge status="confirmed" label={t(`roles.${user.role}`)} />
             {user.sellerStatus !== 'none' && (
-              <StatusBadge status={user.sellerStatus} label={`Seller: ${user.sellerStatus}`} />
+              <StatusBadge
+                status={user.sellerStatus}
+                label={`${t('profile.sellerStatusLabel')}: ${t(`roles.seller`)}`}
+              />
             )}
           </div>
 
@@ -95,20 +98,20 @@ export function ProfilePage() {
             <Select label={t('auth.district')} {...register('district')}>
               {JUTE_DISTRICTS.map((d) => (
                 <option key={d} value={d}>
-                  {d}
+                  {formatDistrict(d, lang)}
                 </option>
               ))}
             </Select>
 
-            <Select label="Preferred language / ভাষা" {...register('preferredLanguage')}>
-              <option value="en">English</option>
-              <option value="bn">বাংলা (Bangla)</option>
+            <Select label={t('profile.preferredLanguageLabel')} {...register('preferredLanguage')}>
+              <option value="en">{t('profile.langEnglish')}</option>
+              <option value="bn">{t('profile.langBangla')}</option>
             </Select>
 
             {(user.role === 'grader' || user.role === 'admin') && (
               <Input
-                label="Professional Credentials (shown on verified grading reports)"
-                placeholder="e.g. BJRI Certified Senior Jute Grader • Reg #JG-204"
+                label={t('profile.credentialsLabel')}
+                placeholder={t('profile.credentialsPlaceholder')}
                 {...register('credentials')}
               />
             )}
@@ -124,10 +127,10 @@ export function ProfilePage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-lg font-extrabold text-[#12372A]">
-                  Connected Sign-In Accounts
+                  {t('profile.connectedAccountsTitle')}
                 </h2>
                 <p className="text-xs text-[#555F59]">
-                  Accounts linked to your PatShathi profile for future sign-in.
+                  {t('profile.connectedAccountsDesc')}
                 </p>
               </div>
               {!hasGoogle && (
@@ -138,13 +141,13 @@ export function ProfilePage() {
                   className="flex min-h-[42px] items-center gap-2 rounded-xl border border-[#CFC9BA] bg-white px-3.5 py-2 text-xs font-bold text-[#12372A] hover:bg-[#FBF9F4]"
                 >
                   <GoogleIcon />
-                  <span>{linkingGoogle ? 'Connecting...' : 'Connect Google Account'}</span>
+                  <span>{linkingGoogle ? t('profile.connecting') : t('profile.connectGoogle')}</span>
                 </button>
               )}
             </div>
 
             {linkedAccounts.length === 0 ? (
-              <p className="text-xs text-[#555F59]">No linked sign-in providers recorded yet.</p>
+              <p className="text-xs text-[#555F59]">{t('profile.noLinkedProviders')}</p>
             ) : (
               <div className="space-y-2.5">
                 {linkedAccounts.map((acc) => (
@@ -162,14 +165,17 @@ export function ProfilePage() {
                       )}
                       <div>
                         <p className="text-sm font-bold text-[#12372A]">
-                          {acc.provider === 'google' ? 'Google Account' : 'Email & Password'} — {acc.email}
+                          {acc.provider === 'google'
+                            ? t('profile.providerGoogle')
+                            : t('profile.providerEmail')}{' '}
+                          — {acc.email}
                         </p>
                         <p className="text-xs text-[#555F59]">
-                          Last signed in: {formatDate(acc.lastSignInAt, i18n.language === 'bn' ? 'bn' : 'en')}
+                          {t('profile.lastSignedIn')}: {formatDate(acc.lastSignInAt, lang)}
                         </p>
                       </div>
                     </div>
-                    <StatusBadge status="approved" label="Saved" />
+                    <StatusBadge status="approved" label={t('profile.savedBadge')} />
                   </div>
                 ))}
               </div>
