@@ -1,7 +1,7 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { useQuery } from "@tanstack/react-query";
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,77 +17,65 @@ import {
   Sparkles,
   TrendingUp,
   Waves,
-} from 'lucide-react';
-import { productsService } from '../../services/marketService';
-import { ProductCard } from '../../components/ui/Cards';
-import { Skeleton } from '../../components/ui/DataStates';
-import { DataLabel } from '../../components/ui/Badge';
+} from "lucide-react";
+import { productsService } from "../../services/marketService";
+import { ProductCard } from "../../components/ui/Cards";
+import { Skeleton } from "../../components/ui/DataStates";
+import { DataLabel } from "../../components/ui/Badge";
 
 const ECOSYSTEM_MEMBERS = [
   {
-    id: 'm1',
-    name: 'Rahim Uddin',
-    role: 'Tossa & Deshi Jute Grower • Faridpur',
-    image: '/images/jute/farmer-portrait.jpg',
-    to: '/quality/new',
-    cta: 'Submit Sample',
+    id: "m1",
+    name: "Rahim Uddin",
+    nameBn: "রহিম উদ্দিন",
+    roleKey: "landing.teamFarmerRole",
+    image: "/images/jute/farmer-portrait.jpg",
+    to: "/quality/new",
+    ctaKey: "landing.teamFarmerCta",
   },
   {
-    id: 'm2',
-    name: 'Tangail Golden Craft',
-    role: 'Approved Artisan Jute Seller • Tangail',
-    image: '/images/jute/jute-products.jpg',
-    to: '/marketplace',
-    cta: 'Shop Products',
+    id: "m2",
+    name: "Tangail Golden Craft",
+    nameBn: "টাঙ্গাইল গোল্ডেন ক্রাফট",
+    roleKey: "landing.teamSellerRole",
+    image: "/images/jute/jute-products.jpg",
+    to: "/marketplace",
+    ctaKey: "landing.teamSellerCta",
   },
   {
-    id: 'm3',
-    name: 'Dr. Selina Akter',
-    role: 'Expert Jute Fibre Grader • Quality Review',
-    image: '/images/jute/jute-fibre.jpg',
-    to: '/quality',
-    cta: 'View Passports',
+    id: "m3",
+    name: "Dr. Selina Akter",
+    nameBn: "ড. সেলিনা আক্তার",
+    roleKey: "landing.teamGraderRole",
+    image: "/images/jute/jute-fibre.jpg",
+    to: "/quality",
+    ctaKey: "landing.teamGraderCta",
   },
   {
-    id: 'm4',
-    name: 'Kamal Hossain',
-    role: 'Raw-Jute Trader • Narayanganj',
-    image: '/images/jute/jute-drying.jpg',
-    to: '/trading',
-    cta: 'Raw Jute Trade',
+    id: "m4",
+    name: "Kamal Hossain",
+    nameBn: "কামাল হোসেন",
+    roleKey: "landing.teamTraderRole",
+    image: "/images/jute/jute-drying.jpg",
+    to: "/trading",
+    ctaKey: "landing.teamTraderCta",
   },
 ];
 
 const FAQ_ITEMS = [
-  {
-    num: '01',
-    q: 'How does the PatShathi Jute Quality Passport work?',
-    a: 'Farmers upload daylight jute fibre photos and optional moisture or length readings. Certified graders inspect the submission and issue a QR-linked Quality Passport that can be attached to raw-jute listings.',
-  },
-  {
-    num: '02',
-    q: 'Are automated predictions official government certifications?',
-    a: 'No. Any demo screening result is clearly labelled as a Simulated demo result, and every passport states: "Platform record, not government certification."',
-  },
-  {
-    num: '03',
-    q: 'How do farmers and buyers trade raw jute safely?',
-    a: 'Farmers publish batches with quantity, expected BDT price, and optional linked passports. Buyers send offers, and contact phone numbers are revealed only after the farmer accepts an offer.',
-  },
-  {
-    num: '04',
-    q: 'How do artisans sell jute products & receive orders?',
-    a: 'Users submit a shop application for admin approval. Approved sellers list jute fashion, home décor, packaging, and innovative products, and buyers checkout with Cash on Delivery or seller-arranged payment.',
-  },
+  { num: "01", qKey: "landing.faq1Question", aKey: "landing.faq1Answer" },
+  { num: "02", qKey: "landing.faq2Question", aKey: "landing.faq2Answer" },
+  { num: "03", qKey: "landing.faq3Question", aKey: "landing.faq3Answer" },
+  { num: "04", qKey: "landing.faq4Question", aKey: "landing.faq4Answer" },
 ];
 
 export function LandingPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [activeTeamIdx, setActiveTeamIdx] = useState(1);
   const [openFaqIdx, setOpenFaqIdx] = useState(3);
 
   const { data: featuredProducts = [], isLoading } = useQuery({
-    queryKey: ['landing-products'],
+    queryKey: ["landing-products"],
     queryFn: async () => {
       const all = await productsService.list({ featuredOnly: true });
       return all.slice(0, 3);
@@ -95,7 +83,9 @@ export function LandingPage() {
   });
 
   const visibleMembers = [
-    ECOSYSTEM_MEMBERS[(activeTeamIdx - 1 + ECOSYSTEM_MEMBERS.length) % ECOSYSTEM_MEMBERS.length],
+    ECOSYSTEM_MEMBERS[
+      (activeTeamIdx - 1 + ECOSYSTEM_MEMBERS.length) % ECOSYSTEM_MEMBERS.length
+    ],
     ECOSYSTEM_MEMBERS[activeTeamIdx % ECOSYSTEM_MEMBERS.length],
     ECOSYSTEM_MEMBERS[(activeTeamIdx + 1) % ECOSYSTEM_MEMBERS.length],
   ];
@@ -143,15 +133,15 @@ export function LandingPage() {
           <div className="max-w-2xl">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xs">
               <Leaf className="h-3.5 w-3.5 text-[#CDE649]" aria-hidden="true" />
-              {t('landing.heroBadge')}
+              {t("landing.heroBadge")}
             </span>
 
             <h1 className="mt-5 text-3xl font-extrabold leading-[1.12] tracking-tight text-white sm:text-4xl lg:text-[44px]">
-              {t('landing.heroTitle')}
+              {t("landing.heroTitle")}
             </h1>
 
             <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#E3F1E8]/90 sm:text-base">
-              {t('landing.heroSubtitle')}
+              {t("landing.heroSubtitle")}
             </p>
 
             <div className="mt-7 flex flex-wrap gap-3">
@@ -159,13 +149,13 @@ export function LandingPage() {
                 to="/quality/new"
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-full bg-[#CDE649] px-6 py-2.5 text-sm font-extrabold text-[#12372A] shadow transition-colors hover:bg-[#bdd838]"
               >
-                {t('landing.ctaQuality')}
+                {t("landing.ctaQuality")}
               </Link>
               <Link
                 to="/marketplace"
                 className="inline-flex min-h-[46px] items-center gap-2 rounded-full border border-white/45 bg-white/10 px-6 py-2.5 text-sm font-bold text-white backdrop-blur-xs transition-colors hover:bg-white/20"
               >
-                {t('landing.ctaMarket')}
+                {t("landing.ctaMarket")}
               </Link>
             </div>
           </div>
@@ -197,20 +187,20 @@ export function LandingPage() {
           {/* Right: Title + Stat/Features Row + Narrative + Checkmarks */}
           <div className="space-y-5 lg:col-span-7">
             <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
-              {t('landing.aboutEyebrow')}
+              {t("landing.aboutEyebrow")}
             </span>
 
             <h2 className="text-2xl font-extrabold leading-tight text-[#12372A] sm:text-3xl lg:text-[34px]">
-              {t('landing.aboutTitle')}
+              {t("landing.aboutTitle")}
             </h2>
 
             <div className="grid gap-4 sm:grid-cols-12">
               <div className="flex flex-col justify-center rounded-2xl border border-[#E5E0D5] bg-white p-5 text-center shadow-xs sm:col-span-5">
                 <span className="text-3xl font-extrabold text-[#12372A]">
-                  {t('landing.aboutCard2Big')}
+                  {t("landing.aboutCard2Big")}
                 </span>
                 <span className="mt-1 text-xs font-semibold text-[#555F59]">
-                  {t('landing.aboutCard2Desc')}
+                  {t("landing.aboutCard2Desc")}
                 </span>
               </div>
 
@@ -221,9 +211,11 @@ export function LandingPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[#12372A]">
-                      {t('landing.aboutCard1Title')}
+                      {t("landing.aboutCard1Title")}
                     </h3>
-                    <p className="text-xs text-[#4A534D]">{t('landing.aboutCard1Desc')}</p>
+                    <p className="text-xs text-[#4A534D]">
+                      {t("landing.aboutCard1Desc")}
+                    </p>
                   </div>
                 </div>
 
@@ -233,25 +225,35 @@ export function LandingPage() {
                   </div>
                   <div>
                     <h3 className="text-sm font-bold text-[#12372A]">
-                      {t('landing.aboutCard3Title')}
+                      {t("landing.aboutCard3Title")}
                     </h3>
-                    <p className="text-xs text-[#4A534D]">{t('landing.aboutCard3Desc')}</p>
+                    <p className="text-xs text-[#4A534D]">
+                      {t("landing.aboutCard3Desc")}
+                    </p>
                   </div>
                 </div>
               </div>
             </div>
 
-            <p className="text-sm leading-relaxed text-[#434A45]">{t('landing.aboutRightNote')}</p>
+            <p className="text-sm leading-relaxed text-[#434A45]">
+              {t("landing.aboutRightNote")}
+            </p>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
               <ul className="space-y-1.5 text-xs font-semibold text-[#12372A]">
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
-                  <span>{t('landing.feature1Title')}</span>
+                  <Check
+                    className="h-4 w-4 text-[#1F6B45]"
+                    aria-hidden="true"
+                  />
+                  <span>{t("landing.feature1Title")}</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <Check className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
-                  <span>{t('common.platformDisclaimer')}</span>
+                  <Check
+                    className="h-4 w-4 text-[#1F6B45]"
+                    aria-hidden="true"
+                  />
+                  <span>{t("common.platformDisclaimer")}</span>
                 </li>
               </ul>
 
@@ -259,7 +261,7 @@ export function LandingPage() {
                 to="/guides"
                 className="inline-flex min-h-[44px] items-center rounded-full border border-[#12372A] bg-[#CDE649] px-6 py-2 text-xs font-extrabold text-[#12372A] hover:bg-[#bdd838]"
               >
-                {t('landing.assistantPreviewCta')}
+                {t("landing.assistantPreviewCta")}
               </Link>
             </div>
           </div>
@@ -271,14 +273,17 @@ export function LandingPage() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
           <div>
             <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
-              {t('nav.marketplace')}
+              {t("nav.marketplace")}
             </span>
             <h2 className="mt-2 text-2xl font-extrabold text-[#12372A] sm:text-3xl">
-              {t('landing.marketPreviewTitle')}
+              {t("landing.marketPreviewTitle")}
             </h2>
           </div>
-          <Link to="/marketplace" className="text-sm font-bold text-[#1F6B45] hover:underline">
-            {t('landing.marketPreviewCta')} →
+          <Link
+            to="/marketplace"
+            className="text-sm font-bold text-[#1F6B45] hover:underline"
+          >
+            {t("landing.marketPreviewCta")} →
           </Link>
         </div>
 
@@ -297,18 +302,20 @@ export function LandingPage() {
           <div className="space-y-3 lg:col-span-8">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-[#CDE649] px-3 py-1 text-xs font-extrabold text-[#12372A]">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('landing.spotlightBadge')}
+              {t("landing.spotlightBadge")}
             </span>
             <h3 className="text-xl font-extrabold text-white sm:text-2xl">
-              {t('landing.spotlightTitle')}
+              {t("landing.spotlightTitle")}
             </h3>
-            <p className="text-sm text-[#E3F1E8]/85">{t('landing.spotlightDesc')}</p>
+            <p className="text-sm text-[#E3F1E8]/85">
+              {t("landing.spotlightDesc")}
+            </p>
             <div className="pt-1">
               <Link
                 to="/marketplace?innovative=1"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-[#CDE649] px-5 py-2 text-xs font-extrabold text-[#12372A] hover:bg-[#bdd838]"
               >
-                <span>{t('landing.ctaMarket')}</span>
+                <span>{t("landing.ctaMarket")}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
@@ -329,25 +336,27 @@ export function LandingPage() {
           <div className="mb-8 grid items-end gap-4 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
-                {t('landing.teamEyebrow')}
+                {t("landing.teamEyebrow")}
               </span>
               <h2 className="mt-2 text-2xl font-extrabold text-[#12372A] sm:text-3xl">
-                {t('landing.teamTitle')}
+                {t("landing.teamTitle")}
               </h2>
             </div>
             <div className="flex flex-col items-start gap-3 lg:col-span-6 lg:items-end">
               <p className="max-w-md text-sm text-[#313A34] lg:text-right">
-                {t('landing.teamSubtitle')}
+                {t("landing.teamSubtitle")}
               </p>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={() =>
                     setActiveTeamIdx(
-                      (i) => (i - 1 + ECOSYSTEM_MEMBERS.length) % ECOSYSTEM_MEMBERS.length,
+                      (i) =>
+                        (i - 1 + ECOSYSTEM_MEMBERS.length) %
+                        ECOSYSTEM_MEMBERS.length,
                     )
                   }
-                  aria-label="Previous ecosystem role"
+                  aria-label={t("landing.previousEcosystemRole")}
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-[#12372A]/20 bg-white text-[#12372A] hover:bg-[#CDE649]"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -357,7 +366,7 @@ export function LandingPage() {
                   onClick={() =>
                     setActiveTeamIdx((i) => (i + 1) % ECOSYSTEM_MEMBERS.length)
                   }
-                  aria-label="Next ecosystem role"
+                  aria-label={t("landing.nextEcosystemRole")}
                   className="flex h-11 w-11 items-center justify-center rounded-full border border-[#12372A] bg-[#CDE649] text-[#12372A] hover:bg-[#bdd838]"
                 >
                   <ArrowRight className="h-4 w-4" />
@@ -373,7 +382,7 @@ export function LandingPage() {
                 <div
                   key={member.id}
                   className={`relative overflow-hidden rounded-2xl border border-[#CFC9BA] bg-white shadow-xs transition-all ${
-                    isCenter ? 'ring-2 ring-[#1F6B45]' : 'opacity-95'
+                    isCenter ? "ring-2 ring-[#1F6B45]" : "opacity-95"
                   }`}
                 >
                   <img
@@ -384,14 +393,18 @@ export function LandingPage() {
                   <div className="absolute inset-x-4 bottom-4 rounded-xl bg-white/95 p-3.5 shadow-md backdrop-blur-xs">
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <p className="text-sm font-extrabold text-[#12372A]">{member.name}</p>
-                        <p className="text-xs text-[#4A534D]">{member.role}</p>
+                        <p className="text-sm font-extrabold text-[#12372A]">
+                          {i18n.language === "bn" ? member.nameBn : member.name}
+                        </p>
+                        <p className="text-xs text-[#4A534D]">
+                          {t(member.roleKey)}
+                        </p>
                       </div>
                       <Link
                         to={member.to}
                         className="inline-flex min-h-[36px] shrink-0 items-center rounded-full bg-[#CDE649] px-3 text-xs font-bold text-[#12372A] hover:bg-[#bdd838]"
                       >
-                        {member.cta}
+                        {t(member.ctaKey)}
                       </Link>
                     </div>
                   </div>
@@ -407,14 +420,16 @@ export function LandingPage() {
         <div className="mb-8 grid items-end gap-4 lg:grid-cols-12">
           <div className="lg:col-span-6">
             <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
-              {t('landing.faqEyebrow')}
+              {t("landing.faqEyebrow")}
             </span>
             <h2 className="mt-2 text-2xl font-extrabold text-[#12372A] sm:text-3xl">
-              {t('landing.faqTitle')}
+              {t("landing.faqTitle")}
             </h2>
           </div>
           <div className="lg:col-span-6">
-            <p className="text-sm text-[#434A45] lg:text-right">{t('landing.faqSubtitle')}</p>
+            <p className="text-sm text-[#434A45] lg:text-right">
+              {t("landing.faqSubtitle")}
+            </p>
           </div>
         </div>
 
@@ -428,8 +443,8 @@ export function LandingPage() {
                   key={item.num}
                   className={`rounded-2xl border transition-colors ${
                     isOpen
-                      ? 'border-[#12372A]/25 bg-[#CDE649]'
-                      : 'border-[#E5E0D5] bg-white'
+                      ? "border-[#12372A]/25 bg-[#CDE649]"
+                      : "border-[#E5E0D5] bg-white"
                   }`}
                 >
                   <button
@@ -443,12 +458,14 @@ export function LandingPage() {
                         {item.num}
                       </span>
                       <span className="text-sm font-bold text-[#12372A] sm:text-base">
-                        {item.q}
+                        {t(item.qKey)}
                       </span>
                     </div>
                     <span
                       className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full ${
-                        isOpen ? 'bg-white text-[#12372A]' : 'bg-[#CDE649] text-[#12372A]'
+                        isOpen
+                          ? "bg-white text-[#12372A]"
+                          : "bg-[#CDE649] text-[#12372A]"
                       }`}
                     >
                       {isOpen ? (
@@ -460,7 +477,7 @@ export function LandingPage() {
                   </button>
                   {isOpen && (
                     <div className="px-5 pb-4 pl-12 text-xs leading-relaxed text-[#12372A]/90 sm:text-sm">
-                      {item.a}
+                      {t(item.aKey)}
                     </div>
                   )}
                 </div>
@@ -481,12 +498,17 @@ export function LandingPage() {
             <div className="card-surface flex flex-wrap items-center justify-between gap-3 p-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <Award className="h-4 w-4 text-[#1F6B45]" aria-hidden="true" />
+                  <Award
+                    className="h-4 w-4 text-[#1F6B45]"
+                    aria-hidden="true"
+                  />
                   <span className="text-sm font-extrabold text-[#12372A]">
-                    {t('landing.demoTitle')}
+                    {t("landing.demoTitle")}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-[#555F59]">{t('common.platformDisclaimer')}</p>
+                <p className="mt-1 text-xs text-[#555F59]">
+                  {t("common.platformDisclaimer")}
+                </p>
               </div>
               <DataLabel type="Sample data" />
             </div>
@@ -499,40 +521,41 @@ export function LandingPage() {
         <div>
           <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
             Intelligence Suites
+            {t("landing.intelligenceSuites")}
           </span>
           <h2 className="mt-2 text-2xl font-extrabold text-[#12372A] sm:text-3xl">
-            Smart Tools Across Every Stage Of Jute
+            {t("landing.smartToolsTitle")}
           </h2>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {[
               {
-                title: 'Processing Intelligence',
-                desc: 'RettingSense AI, Quality Predictor, Drying Monitor, Costing & History.',
-                to: '/processing',
+                title: t("landing.processingIntelligence"),
+                desc: t("landing.processingIntelligenceDesc"),
+                to: "/processing",
                 icon: Waves,
               },
               {
-                title: 'Quality Intelligence',
-                desc: 'Consistency, Defect Heatmap, FibreBlend, Yarn AI, Anomalies & Disputes.',
-                to: '/quality/intelligence',
+                title: t("landing.qualityIntelligence"),
+                desc: t("landing.qualityIntelligenceDesc"),
+                to: "/quality/intelligence",
                 icon: Sparkles,
               },
               {
-                title: 'Waste & Sustainability',
-                desc: 'JuteWaste AI, Reuse Recommender, Value, Water Efficiency & Carbon.',
-                to: '/sustainability',
+                title: t("landing.wasteSustainability"),
+                desc: t("landing.wasteSustainabilityDesc"),
+                to: "/sustainability",
                 icon: Recycle,
               },
               {
-                title: 'Smart Mill Tools',
-                desc: 'Requirement Analyzer, Production & Inventory Forecast, Maintenance & Loss.',
-                to: '/mill',
+                title: t("landing.smartMillTools"),
+                desc: t("landing.smartMillToolsDesc"),
+                to: "/mill",
                 icon: Factory,
               },
               {
-                title: 'Trading & Export Tools',
-                desc: 'Buyer Matching, Negotiation Range, Bulk Planner, Demand & Export Check.',
-                to: '/trading/intelligence',
+                title: t("landing.tradingExportTools"),
+                desc: t("landing.tradingExportToolsDesc"),
+                to: "/trading/intelligence",
                 icon: TrendingUp,
               },
             ].map((suite) => {
@@ -547,10 +570,16 @@ export function LandingPage() {
                     <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#CDE649] text-[#12372A]">
                       <Icon className="h-5 w-5" aria-hidden="true" />
                     </div>
-                    <h3 className="text-sm font-extrabold text-[#12372A]">{suite.title}</h3>
-                    <p className="mt-1.5 text-xs text-[#4A534D]">{suite.desc}</p>
+                    <h3 className="text-sm font-extrabold text-[#12372A]">
+                      {suite.title}
+                    </h3>
+                    <p className="mt-1.5 text-xs text-[#4A534D]">
+                      {suite.desc}
+                    </p>
                   </div>
-                  <span className="mt-3 text-xs font-bold text-[#1F6B45]">Open tools →</span>
+                  <span className="mt-3 text-xs font-bold text-[#1F6B45]">
+                    {t("landing.openTools")}→
+                  </span>
                 </Link>
               );
             })}
@@ -559,10 +588,26 @@ export function LandingPage() {
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { title: t('landing.howStep1'), desc: t('landing.howStep1Desc'), icon: Award },
-            { title: t('landing.howStep2'), desc: t('landing.howStep2Desc'), icon: ShieldCheck },
-            { title: t('landing.howStep3'), desc: t('landing.howStep3Desc'), icon: TrendingUp },
-            { title: t('landing.howStep4'), desc: t('landing.howStep4Desc'), icon: ShoppingBag },
+            {
+              title: t("landing.howStep1"),
+              desc: t("landing.howStep1Desc"),
+              icon: Award,
+            },
+            {
+              title: t("landing.howStep2"),
+              desc: t("landing.howStep2Desc"),
+              icon: ShieldCheck,
+            },
+            {
+              title: t("landing.howStep3"),
+              desc: t("landing.howStep3Desc"),
+              icon: TrendingUp,
+            },
+            {
+              title: t("landing.howStep4"),
+              desc: t("landing.howStep4Desc"),
+              icon: ShoppingBag,
+            },
           ].map((step) => {
             const Icon = step.icon;
             return (
@@ -570,7 +615,9 @@ export function LandingPage() {
                 <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-full bg-[#CDE649] text-[#12372A]">
                   <Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <h3 className="text-base font-bold text-[#12372A]">{step.title}</h3>
+                <h3 className="text-base font-bold text-[#12372A]">
+                  {step.title}
+                </h3>
                 <p className="mt-1.5 text-xs text-[#434A45]">{step.desc}</p>
               </div>
             );

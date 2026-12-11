@@ -1,7 +1,7 @@
-import { Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { History, Plus, Scale, ShieldCheck, Sparkles } from 'lucide-react';
+import { Link } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
+import { History, Plus, Scale, ShieldCheck, Sparkles } from "lucide-react";
 import {
   CartesianGrid,
   Line,
@@ -10,29 +10,40 @@ import {
   Tooltip,
   XAxis,
   YAxis,
-} from 'recharts';
-import { useAuth } from '../../app/AuthContext';
-import { sampleService } from '../../services/sampleService';
-import { DashboardLayout } from '../../components/layout/DashboardLayout';
-import { Button } from '../../components/ui/Button';
-import { DataLabel, StatusBadge } from '../../components/ui/Badge';
-import { ResponsiveTable } from '../../components/ui/ResponsiveTable';
-import { EmptyState, ErrorState, Skeleton } from '../../components/ui/DataStates';
-import { formatDate } from '../../utils/format';
-import type { QualitySample } from '../../types';
+} from "recharts";
+import { useAuth } from "../../app/AuthContext";
+import { sampleService } from "../../services/sampleService";
+import { DashboardLayout } from "../../components/layout/DashboardLayout";
+import { Button } from "../../components/ui/Button";
+import { DataLabel, StatusBadge } from "../../components/ui/Badge";
+import { ResponsiveTable } from "../../components/ui/ResponsiveTable";
+import {
+  EmptyState,
+  ErrorState,
+  Skeleton,
+} from "../../components/ui/DataStates";
+import { formatDate } from "../../utils/format";
+import type { QualitySample } from "../../types";
 
 export function QualityListPage() {
   const { user } = useAuth();
   const { t, i18n } = useTranslation();
-  const lang = i18n.language === 'bn' ? 'bn' : 'en';
+  const lang = i18n.language === "bn" ? "bn" : "en";
 
-  const { data: samples = [], isLoading, isError, refetch } = useQuery({
-    queryKey: ['samples', user?.id],
+  const {
+    data: samples = [],
+    isLoading,
+    isError,
+    refetch,
+  } = useQuery({
+    queryKey: ["samples", user?.id],
     queryFn: () => (user ? sampleService.list(user) : Promise.resolve([])),
     enabled: Boolean(user),
   });
 
-  const chronological = [...samples].sort((a, b) => a.harvestDate.localeCompare(b.harvestDate));
+  const chronological = [...samples].sort((a, b) =>
+    a.harvestDate.localeCompare(b.harvestDate),
+  );
   const chartData = chronological.map((s) => {
     const m = s.expertReview?.confirmedMeasurements ?? s.measurements[0];
     return {
@@ -42,32 +53,41 @@ export function QualityListPage() {
     };
   });
 
-  const verifiedCount = samples.filter((s) => s.status === 'expert_confirmed').length;
+  const verifiedCount = samples.filter(
+    (s) => s.status === "expert_confirmed",
+  ).length;
   const moistures = samples
-    .map((s) => (s.expertReview?.confirmedMeasurements ?? s.measurements[0])?.moisturePercent)
+    .map(
+      (s) =>
+        (s.expertReview?.confirmedMeasurements ?? s.measurements[0])
+          ?.moisturePercent,
+    )
     .filter((v): v is number => v !== undefined);
   const avgMoisture =
     moistures.length > 0
       ? (moistures.reduce((sum, v) => sum + v, 0) / moistures.length).toFixed(1)
-      : '—';
+      : "—";
 
   return (
-    <DashboardLayout title={t('quality.title')} subtitle={t('quality.subtitle')}>
+    <DashboardLayout
+      title={t("quality.title")}
+      subtitle={t("quality.subtitle")}
+    >
       <div className="mb-5 flex flex-wrap gap-3">
         <Link to="/quality/new">
           <Button>
             <Plus className="h-4 w-4" />
-            {t('quality.newSample')}
+            {t("quality.newSample")}
           </Button>
         </Link>
         <Link to="/quality/compare">
           <Button variant="secondary">
             <Scale className="h-4 w-4" />
-            {t('quality.compareLink')}
+            {t("quality.compareLink")}
           </Button>
         </Link>
         <Link to="/quality/intelligence">
-          <Button variant="ghost">Defect Heatmap, Blend & Yarn AI</Button>
+          <Button variant="ghost"> {t("quality.intelligenceLink")}</Button>
         </Link>
       </div>
 
@@ -77,11 +97,11 @@ export function QualityListPage() {
         <ErrorState onRetry={() => void refetch()} />
       ) : samples.length === 0 ? (
         <EmptyState
-          title="No quality assessments yet"
-          description="Create your first sample assessment to receive a Gemini AI preliminary report and an expert-verified quality passport."
+          title={t("quality.noAssessments")}
+          description={t("quality.createFirstAssessment")}
           action={
             <Link to="/quality/new">
-              <Button>{t('quality.newSample')}</Button>
+              <Button>{t("quality.newSample")}</Button>
             </Link>
           }
         />
@@ -97,7 +117,9 @@ export function QualityListPage() {
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-xs font-bold text-[#555F59]">{sample.sampleCode}</p>
+                    <p className="text-xs font-bold text-[#555F59]">
+                      {sample.sampleCode}
+                    </p>
                     <h2 className="mt-0.5 text-lg font-extrabold text-[#12372A]">
                       {sample.variety} — {sample.district}
                     </h2>
@@ -124,13 +146,18 @@ export function QualityListPage() {
                     </span>
                   ) : sample.aiVisualObservations ? (
                     <span className="inline-flex items-center gap-1 font-bold text-[#12372A]">
-                      <Sparkles className="h-3.5 w-3.5 text-[#1F6B45]" aria-hidden="true" />
+                      <Sparkles
+                        className="h-3.5 w-3.5 text-[#1F6B45]"
+                        aria-hidden="true"
+                      />
                       AI Screening Ready
                     </span>
-                  ) : sample.predictionMode === 'simulated_demo' ? (
+                  ) : sample.predictionMode === "simulated_demo" ? (
                     <DataLabel type="Simulated" />
                   ) : (
-                    <span className="font-medium text-[#8A5300]">Awaiting grader</span>
+                    <span className="font-medium text-[#8A5300]">
+                      Awaiting grader
+                    </span>
                   )}
                 </div>
               </Link>
@@ -141,13 +168,17 @@ export function QualityListPage() {
           <section className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <History className="h-5 w-5 text-[#1F6B45]" aria-hidden="true" />
+                <History
+                  className="h-5 w-5 text-[#1F6B45]"
+                  aria-hidden="true"
+                />
                 <div>
                   <h2 className="text-xl font-extrabold text-[#12372A]">
                     Quality History Across Harvests
                   </h2>
                   <p className="text-xs text-[#555F59]">
-                    Track previous assessments and compare how fibre quality observations evolve across harvests.
+                    Track previous assessments and compare how fibre quality
+                    observations evolve across harvests.
                   </p>
                 </div>
               </div>
@@ -155,22 +186,34 @@ export function QualityListPage() {
 
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="card-surface p-4">
-                <p className="text-xs font-semibold text-[#555F59]">Total Harvest Assessments</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#12372A]">{samples.length}</p>
-              </div>
-              <div className="card-surface p-4">
-                <p className="text-xs font-semibold text-[#555F59]">Professional Grader Verified</p>
-                <p className="mt-1 text-2xl font-extrabold text-[#1F6B45]">{verifiedCount}</p>
-              </div>
-              <div className="card-surface p-4">
-                <p className="text-xs font-semibold text-[#555F59]">Average Moisture Across Harvests</p>
+                <p className="text-xs font-semibold text-[#555F59]">
+                  Total Harvest Assessments
+                </p>
                 <p className="mt-1 text-2xl font-extrabold text-[#12372A]">
-                  {avgMoisture === '—' ? '—' : `${avgMoisture}%`}
+                  {samples.length}
+                </p>
+              </div>
+              <div className="card-surface p-4">
+                <p className="text-xs font-semibold text-[#555F59]">
+                  Professional Grader Verified
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-[#1F6B45]">
+                  {verifiedCount}
+                </p>
+              </div>
+              <div className="card-surface p-4">
+                <p className="text-xs font-semibold text-[#555F59]">
+                  Average Moisture Across Harvests
+                </p>
+                <p className="mt-1 text-2xl font-extrabold text-[#12372A]">
+                  {avgMoisture === "—" ? "—" : `${avgMoisture}%`}
                 </p>
               </div>
             </div>
 
-            {chartData.some((d) => d.moisture !== null || d.strength !== null) && (
+            {chartData.some(
+              (d) => d.moisture !== null || d.strength !== null,
+            ) && (
               <div className="card-surface p-5">
                 <h3 className="mb-3 text-sm font-extrabold text-[#12372A]">
                   Moisture (%) & Strength (g/tex) Trend Across Harvests
@@ -209,11 +252,13 @@ export function QualityListPage() {
               rowKey={(s) => s.id}
               columns={[
                 {
-                  key: 'harvest',
-                  header: 'Harvest & Sample',
+                  key: "harvest",
+                  header: "Harvest & Sample",
                   render: (s) => (
                     <Link to={`/quality/${s.id}`} className="hover:underline">
-                      <strong className="text-[#12372A]">{formatDate(s.harvestDate, lang)}</strong>
+                      <strong className="text-[#12372A]">
+                        {formatDate(s.harvestDate, lang)}
+                      </strong>
                       <p className="text-xs text-[#555F59]">
                         {s.sampleCode} • {s.variety} ({s.district})
                       </p>
@@ -221,36 +266,42 @@ export function QualityListPage() {
                   ),
                 },
                 {
-                  key: 'metrics',
-                  header: 'Moisture / Strength',
+                  key: "metrics",
+                  header: "Moisture / Strength",
                   render: (s) => {
-                    const m = s.expertReview?.confirmedMeasurements ?? s.measurements[0];
+                    const m =
+                      s.expertReview?.confirmedMeasurements ??
+                      s.measurements[0];
                     return m
-                      ? `${m.moisturePercent ?? '—'}% / ${m.strengthGtex ?? '—'} g/tex`
-                      : '—';
+                      ? `${m.moisturePercent ?? "—"}% / ${m.strengthGtex ?? "—"} g/tex`
+                      : "—";
                   },
                 },
                 {
-                  key: 'ai',
-                  header: 'AI Visual Observation',
+                  key: "ai",
+                  header: "AI Visual Observation",
                   render: (s) =>
                     s.aiVisualObservations
                       ? `${s.aiVisualObservations.colourConsistency} • ${s.aiVisualObservations.fibreUniformity}`
-                      : s.predictedGrade ?? 'Not run',
+                      : (s.predictedGrade ?? "Not run"),
                 },
                 {
-                  key: 'grader',
-                  header: 'Professional Grade',
+                  key: "grader",
+                  header: "Professional Grade",
                   render: (s) =>
                     s.expertReview ? (
-                      <strong className="text-[#1F6B45]">{s.expertReview.confirmedGrade}</strong>
+                      <strong className="text-[#1F6B45]">
+                        {s.expertReview.confirmedGrade}
+                      </strong>
                     ) : (
-                      <span className="text-xs text-[#555F59]">Pending review</span>
+                      <span className="text-xs text-[#555F59]">
+                        Pending review
+                      </span>
                     ),
                 },
                 {
-                  key: 'status',
-                  header: 'Status',
+                  key: "status",
+                  header: "Status",
                   render: (s) => <StatusBadge status={s.status} />,
                 },
               ]}
