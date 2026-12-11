@@ -399,6 +399,26 @@ export function DashboardPage() {
               </Link>
             </div>
           )}
+
+          {/* Farmers Community Quick Access */}
+          <div className="card-surface flex flex-wrap items-center justify-between gap-4 bg-[#E3F1E8]/45 p-5">
+            <div className="flex items-start gap-3.5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#12372A] text-[#CDE649]">
+                <Users className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="text-base font-extrabold text-[#12372A]">
+                  {t('community.title')}
+                </h2>
+                <p className="mt-0.5 text-xs text-[#434A45]">{t('community.subtitle')}</p>
+              </div>
+            </div>
+            <Link to="/community">
+              <Button variant="primary">
+                {t('nav.community')} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </Link>
+          </div>
         </div>
       )}
     </DashboardLayout>

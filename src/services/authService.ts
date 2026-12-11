@@ -1,3 +1,4 @@
+import type { User } from '@supabase/supabase-js';
 import type { LanguageCode, LinkedAuthAccount, UserProfile, UserRole } from '../types';
 import { generateId, loadDatabase, saveDatabase } from './mockDb';
 import { getSupabaseClient } from './supabaseClient';
@@ -97,15 +98,38 @@ function toPublicProfile(user: UserProfile & { password?: string }): UserProfile
   return profile;
 }
 
-async function fetchOrBuildProfile(userId: string): Promise<UserProfile | null> {
-  const supabase = getSupabaseClient();
-  if (!supabase) return null;
+const SELF_REGISTER_ROLES: ReadonlyArray<Extract<UserRole, 'farmer' | 'buyer' | 'trader'>> = [
+  'farmer',
+  'buyer',
+  'trader',
+];
 
-  for (let attempt = 0; attempt < 2; attempt++) {
+const PROFILE_RETRY_DELAYS_MS = [150, 300, 500];
+const inFlightProfileRequests = new Map<string, Promise<DbProfileRow>>();
+
+function resolveSelfRegisterRole(
+  rawRole: unknown,
+): Extract<UserRole, 'farmer' | 'buyer' | 'trader'> {
+  if (
+    typeof rawRole === 'string' &&
+    SELF_REGISTER_ROLES.includes(rawRole as Extract<UserRole, 'farmer' | 'buyer' | 'trader'>)
+  ) {
+    return rawRole as Extract<UserRole, 'farmer' | 'buyer' | 'trader'>;
+  }
+  return 'buyer';
+}
+
+async function fetchTriggerProfileRow(authUser: User): Promise<DbProfileRow> {
+  const supabase = getSupabaseClient();
+  if (!supabase) {
+    throw new Error('Supabase is not configured.');
+  }
+
+  for (let attempt = 0; attempt <= PROFILE_RETRY_DELAYS_MS.length; attempt++) {
     const { data: row, error } = await supabase
       .from('profiles')
       .select('*')
-      .eq('id', userId)
+      .eq('id', authUser.id)
       .maybeSingle<DbProfileRow>();
 
     if (error) {
@@ -116,19 +140,100 @@ async function fetchOrBuildProfile(userId: string): Promise<UserProfile | null> 
         await supabase.auth.signOut();
         throw new Error('ACCOUNT_SUSPENDED');
       }
-      return mapProfileRow(row);
+      return row;
     }
-    if (attempt === 0) {
-      await new Promise((r) => setTimeout(r, 250));
+    if (attempt < PROFILE_RETRY_DELAYS_MS.length) {
+      await new Promise((r) => setTimeout(r, PROFILE_RETRY_DELAYS_MS[attempt]));
     }
   }
-  return null;
+
+  throw new Error('Profile record was not created by auth trigger.');
+}
+
+async function getCachedTriggerProfileRow(authUser: User): Promise<DbProfileRow> {
+  let pending = inFlightProfileRequests.get(authUser.id);
+  if (!pending) {
+    pending = fetchTriggerProfileRow(authUser).finally(() => {
+      inFlightProfileRequests.delete(authUser.id);
+    });
+    inFlightProfileRequests.set(authUser.id, pending);
+  }
+  return await pending;
+}
+
+async function fetchOrBuildProfile(authUser: User): Promise<UserProfile> {
+  const row = await getCachedTriggerProfileRow(authUser);
+  return mapProfileRow(row);
+}
+
+async function syncNewSignupProfile(row: DbProfileRow, input: SignUpInput): Promise<UserProfile> {
+  const supabase = getSupabaseClient();
+  if (!supabase) return mapProfileRow(row);
+
+  // Never overwrite privileged, approved, or previously existing accounts.
+  if (row.role === 'admin' || row.role === 'grader' || row.seller_status === 'approved') {
+    return mapProfileRow(row);
+  }
+  const createdMs = new Date(row.created_at).getTime();
+  const isFreshProfile = Number.isFinite(createdMs) && Date.now() - createdMs < 10 * 60 * 1000;
+  if (!isFreshProfile) {
+    return mapProfileRow(row);
+  }
+
+  const desiredName = input.name.trim();
+  const desiredRole = resolveSelfRegisterRole(input.role);
+  const desiredDistrict = input.district ?? null;
+  const desiredPhone = input.phone?.trim() || null;
+  const desiredLang: LanguageCode = input.preferredLanguage === 'bn' ? 'bn' : 'en';
+
+  const nonRoleUpdates: Record<string, unknown> = {};
+  if (desiredName && row.name !== desiredName) nonRoleUpdates.name = desiredName;
+  if (desiredDistrict && row.district !== desiredDistrict) nonRoleUpdates.district = desiredDistrict;
+  if (desiredPhone !== null && row.phone !== desiredPhone) nonRoleUpdates.phone = desiredPhone;
+  if (row.preferred_language !== desiredLang) nonRoleUpdates.preferred_language = desiredLang;
+  if (!row.onboarding_completed) nonRoleUpdates.onboarding_completed = true;
+
+  const updates: Record<string, unknown> = { ...nonRoleUpdates };
+  if (row.role !== desiredRole) {
+    updates.role = desiredRole;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return mapProfileRow(row);
+  }
+
+  const { data: updated, error } = await supabase
+    .from('profiles')
+    .update(updates)
+    .eq('id', row.id)
+    .select('*')
+    .single<DbProfileRow>();
+
+  if (!error && updated) {
+    return mapProfileRow(updated);
+  }
+
+  // If RLS blocks role update, still sync safe profile fields without failing signup.
+  if (updates.role !== undefined && Object.keys(nonRoleUpdates).length > 0) {
+    const { data: partial, error: partialErr } = await supabase
+      .from('profiles')
+      .update(nonRoleUpdates)
+      .eq('id', row.id)
+      .select('*')
+      .single<DbProfileRow>();
+    if (!partialErr && partial) {
+      return mapProfileRow(partial);
+    }
+  }
+
+  return mapProfileRow(row);
 }
 
 export const authService = {
   async signUp(input: SignUpInput): Promise<UserProfile> {
     const supabase = getSupabaseClient();
     if (supabase) {
+      const preferredLang = input.preferredLanguage ?? 'en';
       const { data, error } = await supabase.auth.signUp({
         email: input.email.trim(),
         password: input.password,
@@ -139,7 +244,8 @@ export const authService = {
             role: input.role,
             district: input.district,
             phone: input.phone,
-            preferredLanguage: input.preferredLanguage ?? 'en',
+            preferredLanguage: preferredLang,
+            preferred_language: preferredLang,
           },
         },
       });
@@ -148,8 +254,8 @@ export const authService = {
         throw new Error('EMAIL_CONFIRMATION_REQUIRED');
       }
       if (data.user) {
-        const profile = await fetchOrBuildProfile(data.user.id);
-        if (profile) return profile;
+        const row = await getCachedTriggerProfileRow(data.user);
+        return await syncNewSignupProfile(row, input);
       }
       throw new Error('Unable to load created profile');
     }
@@ -187,8 +293,7 @@ export const authService = {
       });
       if (error) throw new Error(error.message);
       if (data.user) {
-        const profile = await fetchOrBuildProfile(data.user.id);
-        if (profile) return profile;
+        return await fetchOrBuildProfile(data.user);
       }
       throw new Error('INVALID_CREDENTIALS');
     }
@@ -285,6 +390,7 @@ export const authService = {
     profile: UserProfile;
     needsOnboarding: boolean;
     returnTo: string;
+    provider: string;
   }> {
     const supabase = getSupabaseClient();
     if (!supabase) throw new Error('Supabase is not configured.');
@@ -311,10 +417,7 @@ export const authService = {
     }
 
     const pending = consumePendingOAuth();
-    let profile = await fetchOrBuildProfile(session.user.id);
-    if (!profile) {
-      throw new Error('Profile record was not created.');
-    }
+    let profile = await fetchOrBuildProfile(session.user);
 
     if (!profile.onboardingCompleted && pending?.role) {
       profile = await authService.completeOAuthOnboarding(profile.id, {
@@ -330,6 +433,10 @@ export const authService = {
       profile,
       needsOnboarding: !profile.onboardingCompleted,
       returnTo: pending?.returnTo || '/dashboard',
+      provider:
+        (session.user.app_metadata?.provider as string | undefined) ||
+        profile.authProvider ||
+        'email',
     };
   },
 
@@ -374,16 +481,21 @@ export const authService = {
     saveDatabase(db);
   },
 
-  async getProfile(): Promise<UserProfile | null> {
+  async getProfile(authUserHint?: User): Promise<UserProfile | null> {
     const supabase = getSupabaseClient();
     if (supabase) {
-      const {
-        data: { session },
-      } = await supabase.auth.getSession();
-      if (!session?.user) return null;
+      let authUser = authUserHint;
+      if (!authUser) {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
+        authUser = session?.user;
+      }
+      if (!authUser) return null;
       try {
-        return await fetchOrBuildProfile(session.user.id);
-      } catch {
+        return await fetchOrBuildProfile(authUser);
+      } catch (err) {
+        console.error('Failed to load or build user profile:', err);
         return null;
       }
     }

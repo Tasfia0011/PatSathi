@@ -520,7 +520,6 @@ export function LandingPage() {
       <section className="mx-auto max-w-7xl space-y-10 px-4 pb-14 sm:px-6">
         <div>
           <span className="inline-block rounded-full border border-[#CFC9BA] bg-white px-3.5 py-1 text-xs font-bold text-[#1F6B45]">
-            Intelligence Suites
             {t("landing.intelligenceSuites")}
           </span>
           <h2 className="mt-2 text-2xl font-extrabold text-[#12372A] sm:text-3xl">
@@ -578,7 +577,7 @@ export function LandingPage() {
                     </p>
                   </div>
                   <span className="mt-3 text-xs font-bold text-[#1F6B45]">
-                    {t("landing.openTools")}→
+                    {t("landing.openTools")} →
                   </span>
                 </Link>
               );

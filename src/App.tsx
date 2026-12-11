@@ -49,8 +49,10 @@ import { BatchDetailPage } from './features/trading/BatchDetailPage';
 import { TradeRequestsPage } from './features/trading/TradeRequestsPage';
 
 import { MarketInsightsPage } from './features/insights/MarketInsightsPage';
+import { CommunityPage } from './features/community/CommunityPage';
 
 import {
+  AdminCommunityPage,
   AdminComplaintsPage,
   AdminGuidesPage,
   AdminOverviewPage,
@@ -108,6 +110,14 @@ export function App() {
                   element={
                     <RequireAuth>
                       <DashboardPage />
+                    </RequireAuth>
+                  }
+                />
+                <Route
+                  path="/community"
+                  element={
+                    <RequireAuth>
+                      <CommunityPage />
                     </RequireAuth>
                   }
                 />
@@ -320,6 +330,14 @@ export function App() {
                   element={
                     <RequireRole roles={['admin']}>
                       <AdminComplaintsPage />
+                    </RequireRole>
+                  }
+                />
+                <Route
+                  path="/admin/community"
+                  element={
+                    <RequireRole roles={['admin']}>
+                      <AdminCommunityPage />
                     </RequireRole>
                   }
                 />

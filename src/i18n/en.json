@@ -37,7 +37,8 @@
     "processing": "RettingSense & Costing",
     "sustainability": "Waste & Sustainability",
     "mill": "Smart Mill Tools",
-    "tradingIntel": "Trading & Export AI"
+    "tradingIntel": "Trading & Export AI",
+    "community": "Farmers Community"
   },
   "common": {
     "loading": "Loading...",
@@ -197,9 +198,6 @@
     "invalidCredentials": "Invalid email or password."
   },
   "quality": {
-    "intelligenceLink": "Defect Heatmap, Blend & Yarn AI",
-    "noAssessments": "No quality assessments yet",
-    "createFirstAssessment": "Create your first sample assessment to receive a Gemini AI preliminary report and an expert-verified quality passport",
     "title": "Jute Quality Assessments",
     "subtitle": "Submit raw jute samples, track expert review, and share QR quality passports.",
     "newSample": "New sample assessment",
@@ -247,7 +245,10 @@
       "needs_better_sample": "Needs better sample"
     },
     "compareTitle": "Compare Jute Batches",
-    "compareSubtitle": "Select up to 3 samples to compare variety, measurements, and grade status side by side."
+    "compareSubtitle": "Select up to 3 samples to compare variety, measurements, and grade status side by side.",
+    "intelligenceLink": "Defect Heatmap, Blend & Yarn AI",
+    "noAssessments": "No quality assessments yet",
+    "createFirstAssessment": "Create your first sample assessment to receive a Gemini AI preliminary report and an expert-verified quality passport"
   },
   "expert": {
     "title": "Expert Grader Review Queue",
@@ -379,6 +380,118 @@
     "approve": "Approve",
     "reject": "Reject",
     "flag": "Flag",
-    "feature": "Toggle Featured"
+    "feature": "Toggle Featured",
+    "community": "Community Moderation"
+  },
+  "community": {
+    "title": "Farmers Community",
+    "subtitle": "Share field experiences, ask retting or grading questions, and learn from jute farmers across Bangladesh.",
+    "allPosts": "All Posts",
+    "myPosts": "My Posts",
+    "createPost": "Create Post",
+    "editPost": "Edit Post",
+    "deletePost": "Delete Post",
+    "searchPlaceholder": "Search posts, farmer name, or district...",
+    "clearFilters": "Clear filters",
+    "adminQueueLink": "Moderation Queue",
+    "districtUnknown": "Bangladesh",
+    "edited": "Edited",
+    "categories": {
+      "all": "All",
+      "cultivation": "Cultivation",
+      "retting": "Retting",
+      "quality": "Quality",
+      "market": "Market"
+    },
+    "form": {
+      "categoryLabel": "Topic Category",
+      "contentLabel": "What would you like to share?",
+      "contentPlaceholder": "Write your experience, question, or advice for fellow jute farmers...",
+      "photoOptional": "Photo (Optional)",
+      "choosePhoto": "Upload Photo",
+      "takePhoto": "Camera",
+      "photoHint": "JPG, PNG, or WebP up to 5 MB. Text-only posts are welcome too.",
+      "removePhoto": "Remove photo",
+      "previewBtn": "Preview Post",
+      "backToEdit": "Back to Edit",
+      "publishBtn": "Publish Post",
+      "saveChangesBtn": "Save Changes",
+      "previewNotice": "Preview — check how your post will appear to other farmers before publishing."
+    },
+    "validation": {
+      "emptyPost": "Please write something before publishing your post.",
+      "postTooLong": "Post text must be 2,000 characters or fewer.",
+      "invalidImageType": "Only JPG, PNG, or WebP images are allowed.",
+      "imageTooLarge": "Image size must be 5 MB or smaller.",
+      "emptyComment": "Please write a comment before posting."
+    },
+    "actions": {
+      "like": "Like",
+      "liked": "Liked",
+      "comments": "Comments",
+      "commentPlaceholder": "Write a helpful reply...",
+      "addComment": "Reply",
+      "deleteComment": "Delete comment",
+      "reportPost": "Report",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "confirmDelete": {
+      "title": "Delete this post?",
+      "message": "This post and all its comments and likes will be permanently removed."
+    },
+    "confirmDeleteComment": {
+      "title": "Delete this comment?",
+      "message": "Are you sure you want to remove your comment?"
+    },
+    "report": {
+      "title": "Report Post",
+      "reasonLabel": "Why are you reporting this post?",
+      "detailsLabel": "Additional details (optional)",
+      "detailsPlaceholder": "Briefly describe the issue so an admin can review it...",
+      "submit": "Submit Report",
+      "success": "Thank you. Your report has been sent to PatShathi admins for review.",
+      "alreadyReported": "You have already reported this post and it is under review.",
+      "reasons": {
+        "inappropriate": "Inappropriate or offensive content",
+        "spam": "Spam or unrelated promotion",
+        "misleading": "Misleading farming or price information",
+        "other": "Other issue"
+      }
+    },
+    "empty": {
+      "noPostsTitle": "No community posts yet",
+      "noPostsDesc": "Be the first farmer to share a cultivation tip, retting update, or market question.",
+      "noMyPostsTitle": "You have not posted yet",
+      "noMyPostsDesc": "Tap Create Post to share your jute farming experience or ask the community.",
+      "noSearchResultsTitle": "No matching posts found",
+      "noSearchResultsDesc": "Try another keyword or clear your category filter to view all posts."
+    },
+    "toasts": {
+      "created": "Your post is now live in the Farmers Community!",
+      "updated": "Post updated successfully.",
+      "deleted": "Post deleted.",
+      "commentAdded": "Comment added.",
+      "commentDeleted": "Comment deleted.",
+      "loadError": "Unable to load community posts right now."
+    },
+    "adminModeration": {
+      "title": "Community Post Moderation",
+      "subtitle": "Review posts reported by farmers and remove inappropriate or misleading content.",
+      "noReports": "No reported community posts to review.",
+      "reportedBy": "Reported by",
+      "postAuthor": "Post author",
+      "reason": "Reason",
+      "removePost": "Remove Post",
+      "dismiss": "Dismiss Report",
+      "postRemoved": "Reported post removed from community.",
+      "reportDismissed": "Report dismissed.",
+      "confirmRemoveTitle": "Remove this reported post?",
+      "confirmRemoveDesc": "This will permanently delete the post from the Farmers Community.",
+      "statusOpen": "Open",
+      "statusRemoved": "Post Removed",
+      "statusDismissed": "Dismissed",
+      "postAlreadyRemoved": "Original post already removed"
+    }
   }
 }

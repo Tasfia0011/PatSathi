@@ -233,13 +233,20 @@ export function AutoLocalize() {
         const parent = node.parentElement;
         if (
           !parent ||
-          ["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(parent.tagName)
+          ["SCRIPT", "STYLE", "TEXTAREA", "INPUT"].includes(parent.tagName) ||
+          parent.closest("[data-no-autolocalize]")
         )
           return;
         const original = node.nodeValue ?? "";
         const updated = convert(original, lang);
         if (updated !== original) node.nodeValue = updated;
       } else if (node instanceof HTMLElement || node instanceof SVGElement) {
+        if (
+          node.hasAttribute("data-no-autolocalize") ||
+          node.closest("[data-no-autolocalize]")
+        ) {
+          return;
+        }
         for (const attr of ["placeholder", "aria-label", "title"]) {
           const value = node.getAttribute(attr);
           if (value) {

@@ -1,5 +1,7 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
+
+const drawerScrollPositions = new Map<string, number>();
 
 interface ModalProps {
   open: boolean;
@@ -92,26 +94,33 @@ export function Drawer({
   title,
   children,
   side = 'left',
+  scrollKey,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
   side?: 'left' | 'right';
+  scrollKey?: string;
 }) {
   const panelRef = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    if (!open || !scrollKey || !panelRef.current) return;
+    panelRef.current.scrollTop = drawerScrollPositions.get(scrollKey) ?? 0;
+  }, [open, scrollKey]);
 
   useEffect(() => {
     if (!open) return;
     const prevFocused = document.activeElement as HTMLElement | null;
-    panelRef.current?.focus();
+    panelRef.current?.focus({ preventScroll: true });
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', handleKey);
     return () => {
       window.removeEventListener('keydown', handleKey);
-      prevFocused?.focus();
+      prevFocused?.focus({ preventScroll: true });
     };
   }, [open, onClose]);
 
@@ -130,6 +139,11 @@ export function Drawer({
       <div
         ref={panelRef}
         tabIndex={-1}
+        onScroll={() => {
+          if (scrollKey && panelRef.current) {
+            drawerScrollPositions.set(scrollKey, panelRef.current.scrollTop);
+          }
+        }}
         className={`h-full w-80 max-w-[85vw] overflow-y-auto bg-[#FBF9F4] p-5 shadow-2xl focus:outline-none ${
           side === 'right' ? 'ml-auto' : 'mr-auto'
         }`}
