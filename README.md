@@ -1,7 +1,7 @@
-# PatSathi (পাটসাথী)
+# PatShathi (পাটসাথী)
 **Connecting Bangladesh’s Jute Ecosystem**
 
-PatSathi is a digital platform designed to support the people and businesses involved in Bangladesh’s jute value chain. It brings together jute quality assessment, professional grading, retting and processing support, mill-planning tools, trading, marketplace services, farmer resources, and sustainability features in one web application.
+PatShathi is a digital platform designed to support the people and businesses involved in Bangladesh’s jute value chain. It brings together jute quality assessment, professional grading, retting and processing support, mill-planning tools, trading, marketplace services, farmer resources, and sustainability features in one web application.
 
 > **Project team:** Dale & Larry  
 > **Competition:** TechArenaX Vibe Coding Challenge — Season 01  
@@ -33,7 +33,7 @@ The live demo lets visitors explore the platform directly in a web browser. No l
 
 The jute supply chain involves farmers, graders, traders, buyers, and mills. Each participant has different needs, from understanding fibre quality and managing retting to finding buyers and planning production.
 
-PatSathi aims to connect these activities through a shared digital platform. It combines practical workflow tools with AI-assisted features and supports both **English and Bangla**.
+PatShathi aims to connect these activities through a shared digital platform. It combines practical workflow tools with AI-assisted features and supports both **English and Bangla**.
 
 ## Key Features
 
@@ -208,7 +208,7 @@ PatSathi-main/
 
 ## User Roles
 
-PatSathi supports role-based experiences for:
+PatShathi supports role-based experiences for:
 - Farmers
 - Buyers
 - Traders
@@ -220,7 +220,7 @@ Seller-management features are available through the seller approval flow.
 
 ## AI and Assessment Notes
 
-PatSathi includes AI-assisted and rule-based decision-support features. Their behavior depends on the relevant service configuration.
+PatShathi includes AI-assisted and rule-based decision-support features. Their behavior depends on the relevant service configuration.
 
 - **Jute sample assessment:** The application can use a configured Supabase Edge Function or Gemini integration. A local preliminary fallback is also present.
 - **Fibre heatmap:** The project includes a YOLO26s-seg integration point. When `VITE_YOLO26_API_URL` is configured, the application can send an image to that endpoint. The source also includes browser-side pixel-grid analysis and a fallback preview; this should not be represented as a trained YOLO model running locally.
@@ -265,4 +265,4 @@ These technologies supported the development of PatSathi's Dashboard, Jute Quali
 
 Built for the **TechArenaX Vibe Coding Challenge — Season 01**.
 
-**PatSathi — Connecting the people. Empowering the ecosystem.**
+**PatShathi — Connecting the people. Empowering the ecosystem.**
