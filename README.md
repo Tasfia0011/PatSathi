@@ -246,6 +246,16 @@ Before deploying the application:
 
 Do not use real farmer, buyer, or business data in a public demo unless you have permission to do so.
 
+
+##  AI & Development Tools
+
+- **ChatGPT:** Feature planning, UI/UX ideas, code generation, debugging, and documentation.
+- **Claude:** Code development, feature implementation, refinement, and troubleshooting.
+- **Google Antigravity:** AI-assisted application development, code editing, and debugging.
+- **Supabase:** Backend-as-a-Service (BaaS) for PostgreSQL database management, user authentication, and storing application data.
+
+### Application of Technologies
+These technologies supported the development of PatSathi's Dashboard, Jute Quality AI, RettingSense, Smart Mill, Trading & Export AI, Farmer Help Bot, Marketplace, user authentication, and data management.
 ---
 
 
